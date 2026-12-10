@@ -167,12 +167,10 @@ function rConfig(){
       <div><span>Matrícula</span><b>${esc(a.id)}</b></div>
       <div><span>Turma</span><b>${esc(t?.nome||'—')}</b></div>
       <div><span>Responsável</span><b>${esc(a.resp||'—')}</b></div>
-      <div><span>Versão</span><b>v3.3.2</b></div>
+      <div><span>Versão</span><b>v3.3.3</b></div>
     </div>
-    <p class="cfg-sub" style="margin-top:4px">Biometria: <b>${window.APSecurity2FA?.isBiometricEnabled()?'Ativa':'Desativada'}</b></p>
     <label class="field" style="margin-top:4px"><span class="lbl">Bloqueio automático por inatividade</span><select class="inp" id="autolockSel"><option value="0" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===0?'selected':''}>Desativado</option><option value="2" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===2?'selected':''}>2 minutos</option><option value="5" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===5?'selected':''}>5 minutos</option><option value="15" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===15?'selected':''}>15 minutos</option></select></label>
     <div class="cfg-actions">
-      <button type="button" class="btn" data-act="toggleBio">${APIcons.svg('shield','sm')}Biometria</button>
       <button type="button" class="btn" data-act="lockPin">${APIcons.svg('shield','sm')}Bloquear</button>
       <button type="button" class="btn dan" data-act="logout">${APIcons.svg('logout','sm')}Sair</button>
     </div>
