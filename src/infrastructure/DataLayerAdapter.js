@@ -85,7 +85,7 @@ const AP=(()=>{
 
   function firebaseApi(){
     const fs=firebase.firestore();
-    return{sub(col,next,err){fs.collection(PFX+col).onSnapshot(s=>next(s.docs.map(d=>({id:d.id,data:d.data()})),s.metadata.fromCache),e=>err(e.code||'unavailable'))},
+    return{sub(col,next,err){fs.collection(PFX+col).onSnapshot({includeMetadataChanges:true},s=>next(s.docs.map(d=>({id:d.id,data:d.data()})),s.metadata.fromCache),e=>err(e.code||'unavailable'))},
       set:(c,i,d)=>fs.collection(PFX+c).doc(i).set(d),del:(c,i)=>fs.collection(PFX+c).doc(i).delete()};
   }
   function received(col,docs){
