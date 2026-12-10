@@ -7,7 +7,7 @@ import { UnlockSessionUseCase } from './application/use-cases/UnlockSessionUseCa
 import { GeneratePixChargeUseCase } from './application/use-cases/GeneratePixChargeUseCase.js';
 import { EvaluateAthleteUseCase } from './application/use-cases/EvaluateAthleteUseCase.js';
 
-const VERSION = '3.3.3';
+const VERSION = '3.4.0';
 const PIPELINE = [
   'src/infrastructure/PwaManager.js',
   'src/domain/PixBrCode.js',
@@ -79,6 +79,7 @@ start();
       var cm=document.querySelector("meta[name=color-scheme]");
       if(!cm){cm=document.createElement("meta");cm.name="color-scheme";document.head.appendChild(cm);}
       cm.setAttribute("content",scheme);
+      if(window.AndroidSystemBars&&window.AndroidSystemBars.setColors)window.AndroidSystemBars.setColors(hex,scheme==="dark");
     }catch(e){}
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",syncBars);else syncBars();
