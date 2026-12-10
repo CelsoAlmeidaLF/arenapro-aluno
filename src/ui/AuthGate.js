@@ -8,6 +8,7 @@
   var EYE_OPEN = '<svg class="i sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
   var EYE_OFF = '<svg class="i sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>';
   var LOCK_IC = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  var BIO_IC = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';
   var BACK_IC = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6"/><path d="m18 9-6 6"/></svg>';
 
   var sessionCreds = null;
@@ -87,6 +88,7 @@
 
   function renderPinPad(el, cfg) {
     var digits = '';
+    var hasBio = !!cfg.showBio;
     el.innerHTML =
       '<div class="ap-gate-card">' +
         '<div class="ap-gate-head"><span class="ap-gate-ic">' + LOCK_IC + '</span><div><h2>' + cfg.title + '</h2><p>' + cfg.sub + '</p></div></div>' +
@@ -94,7 +96,7 @@
         '<div class="ap-gate-err" id="apGateErr"></div>' +
         '<div class="ap-pin-pad">' +
           ['1','2','3','4','5','6','7','8','9'].map(function (d) { return '<button type="button" class="ap-pin-key" data-digit="' + d + '">' + d + '</button>'; }).join('') +
-          '<span></span>' +
+          (hasBio ? '<button type="button" class="ap-pin-key fn" id="apBioBtn" aria-label="Desbloquear com Biometria">' + BIO_IC + '</button>' : '<span></span>') +
           '<button type="button" class="ap-pin-key" data-digit="0">0</button>' +
           '<button type="button" class="ap-pin-key fn" id="apPinBack" aria-label="Apagar">' + BACK_IC + '</button>' +
         '</div>' +
@@ -125,6 +127,12 @@
     el.querySelectorAll('[data-digit]').forEach(function (b) { b.onclick = function () { pushDigit(b.dataset.digit); }; });
     document.getElementById('apPinBack').onclick = popDigit;
     if (cfg.onLink && document.getElementById('apPinLink')) document.getElementById('apPinLink').onclick = cfg.onLink;
+    if (hasBio && cfg.onBio && document.getElementById('apBioBtn')) {
+      document.getElementById('apBioBtn').onclick = function () {
+        err.textContent = '';
+        cfg.onBio().catch(function (e) { err.textContent = e.message || 'Falha na biometria.'; });
+      };
+    }
 
     clearKeyHandler();
     keyHandler = function (ev) {
@@ -152,11 +160,20 @@
     var demoHint = (optsRef && optsRef.demoHint) || '';
 
     if (mode === 'pin') {
+      var hasBio = !!(global.APSecurity2FA && global.APSecurity2FA.isBiometricEnabled());
       renderPinPad(el, {
         title: 'PIN — ' + title,
         sub: 'Toque nos números para liberar o acesso.',
+        showBio: hasBio,
         linkText: 'Usar usuário e senha (redefinir PIN)',
         onLink: function () { global.APVault.clearVault(); mount('login'); },
+        onBio: async function () {
+          var res = await global.APSecurity2FA.verifyBiometric();
+          clearKeyHandler();
+          saveSession(res);
+          el.hidden = true;
+          if (optsRef && optsRef.onUnlock) optsRef.onUnlock(res);
+        },
         onComplete: async function (pin) {
           var creds = await global.APVault.open(pin);
           clearKeyHandler();
