@@ -70,6 +70,7 @@ function rInicio(){
   const ab=abertas(),c0=ab[0];
   if(c0)html+=`<a class="card" href="#financeiro" style="text-decoration:none;color:inherit;display:block"><div class="card-h"><h3>Mensalidade</h3>${pillCob(c0)}</div><div class="split"><div class="grow"><div class="amount">${brl(c0.valor)}</div><div class="place truncate">Vence ${br(c0.venc)}${ab.length>1?` · +${ab.length-1} em aberto`:''}</div></div>${APIcons.svg('chevronRight')}</div></a>`;
   const ag=agenda().slice(0,3);
+  if(a.eval&&window.APEval){const med=APEval.medicalStatus(a.atestadoVal);html+=`<div class="card"><div class="card-h"><h3>Evolução Técnica</h3><span class="pill sP">Média ${APEval.average(a.eval)}/10</span></div>${APEval.radarSvg(a.eval,200)}<p class="xs mu" style="text-align:center;margin-top:6px">Atestado médico: <b>${med.label}</b>${a.atestadoVal?' · até '+br(a.atestadoVal):''}</p></div>`}
   html+=`<div class="card"><div class="card-h"><h3>Agenda</h3></div>${ag.length?ag.map(x=>{const d=pd(x.d);return `<div class="ag"><div class="date" style="--c:${x.c}"><b>${pad(d.getDate())}</b><span>${MS[d.getMonth()]}</span></div><div class="grow"><div class="strong truncate">${esc(x.t)}</div><div class="sm mu truncate">${esc(x.s)}</div></div></div>`}).join(''):'<p class="empty">Sem eventos nas próximas semanas.</p>'}</div>`;
   $('#inicio').innerHTML=html;
 }
@@ -158,8 +159,9 @@ function rConfig(){
       <div><span>Matrícula</span><b>${esc(a.id)}</b></div>
       <div><span>Turma</span><b>${esc(t?.nome||'—')}</b></div>
       <div><span>Responsável</span><b>${esc(a.resp||'—')}</b></div>
-      <div><span>Versão</span><b>v2.4.3</b></div>
+      <div><span>Versão</span><b>v3.0.0</b></div>
     </div>
+    <label class="field" style="margin-top:4px"><span class="lbl">Bloqueio automático por inatividade</span><select class="inp" id="autolockSel"><option value="0" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===0?'selected':''}>Desativado</option><option value="2" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===2?'selected':''}>2 minutos</option><option value="5" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===5?'selected':''}>5 minutos</option><option value="15" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===15?'selected':''}>15 minutos</option></select></label>
     <div class="cfg-actions">
       <button type="button" class="btn" data-act="lockPin">${APIcons.svg('shield','sm')}Bloquear com PIN</button>
       <button type="button" class="btn dan" data-act="logout">${APIcons.svg('logout','sm')}Sair da conta</button>
@@ -182,7 +184,7 @@ function route(){const v=(location.hash||'#inicio').slice(1),ok=['inicio','carte
   if(ok==='avisos'&&me){rAvisos();setTimeout(()=>{store.set('arenapro_lidos_'+me,meusAvisos().map(v=>v.id));bell()},1200)}scrollTo(0,0)}
 
 /* ---------- ações ---------- */
-function pagar(id){const c=st.cob.find(x=>x.id===id);if(!c)return;const code=`PIX-DEMO-ARENAPRO-${c.aluno}-${c.id}-${c.valor.toFixed(2)}`;
+function pagar(id){const c=st.cob.find(x=>x.id===id);if(!c)return;const pixCfg=JSON.parse(localStorage.getItem('arenapro_pix_cfg')||'{}');const code=(window.APPix&&pixCfg.key)?APPix.generate({key:pixCfg.key,name:pixCfg.name||'ARENAPRO ESCOLINHA',city:pixCfg.city||'SAO PAULO',amount:c.valor,txid:String(c.aluno).replace(/\W/g,'')}):(window.APPix?APPix.generate({key:'escolinha@arenapro.com',name:'ARENAPRO ESCOLINHA',city:'SAO PAULO',amount:c.valor,txid:String(c.aluno).replace(/\W/g,'')}):`PIX-ARENAPRO-${c.aluno}-${c.valor.toFixed(2)}`);
   openSheet(`<h3>${esc(c.desc)}</h3><p class="sub">Vence ${br(c.venc)}</p><div class="amount" style="margin-top:var(--s-4);font-size:var(--fs-display)">${brl(c.valor)}</div>
   <label class="field" style="margin-top:var(--s-5)"><span class="lbl">Pix copia e cola</span><div class="split"><input class="inp grow" readonly value="${esc(code)}" style="font:13px var(--mono)"><button class="btn pri" id="bcopy">Copiar</button></div></label>
   <ol class="stack stack-sm sm mu" style="margin-top:var(--s-4);list-style:decimal;padding-left:var(--s-5)"><li>Pague no app do seu banco</li><li>Envie o comprovante aqui</li><li>O recibo aparece após a conferência</li></ol>
@@ -222,7 +224,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     me=a.id;store.set('arenapro_aluno_id',me);$('#lerr').textContent='';location.hash='inicio';render();route()}
 });
 $('#fcomp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!compRef)return;st.comp[compRef]={aluno:me,at:new Date().toISOString(),arq:f.name.slice(0,80),status:'analise'};salvar();closeSheet();render();toast('Comprovante enviado. A escolinha vai conferir.')});
-document.addEventListener('change',e=>{const inp=e.target.closest('[data-pref]');if(!inp)return;setPref(inp.dataset.pref,inp.checked);toast('Preferência salva')});
+document.addEventListener('change',e=>{if(e.target.id==='autolockSel'){window.APAuthGate?.setAutoLockMinutes?.(e.target.value);toast('Bloqueio automático atualizado');return}const inp=e.target.closest('[data-pref]');if(!inp)return;setPref(inp.dataset.pref,inp.checked);toast('Preferência salva')});
 window.addEventListener('arenapro:themechange',()=>{if(location.hash==='#configuracoes')rConfig()});
 $('#sh').addEventListener('click',e=>{if(e.target.id==='sh')closeSheet()});
 $('#bell').addEventListener('click',()=>location.hash='avisos');

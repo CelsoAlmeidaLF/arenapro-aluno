@@ -8,7 +8,7 @@
 const AP=(()=>{
   // Para produção, cole aqui a config do seu projeto Firebase (ou use a tela "Conexão" do App de Gestão)
   const FIREBASE_CONFIG=null;
-  const FB_VER='10.12.2', PFX='ap_';
+  const FB_VER='10.12.2'; let PFX='ap_';
   const KEY='ARENAPRO-K1';
   const pad=n=>String(n).padStart(2,'0');
   const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -76,6 +76,7 @@ const AP=(()=>{
       const r=await fetch('firebase-config.json',{cache:'no-store'});
       if(!r.ok)return null;
       const j=await r.json();
+      if(j&&j.tenantId)PFX=String(j.tenantId).replace(/[^a-zA-Z0-9_-]/g,'')+'_ap_';
       if(j&&j.enabled&&j.firebase&&j.firebase.projectId){remoteFbCfg=j.firebase;return remoteFbCfg}
       if(j&&j.projectId){remoteFbCfg=j;return remoteFbCfg}
     }catch(e){}

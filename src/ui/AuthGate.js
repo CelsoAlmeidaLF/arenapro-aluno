@@ -190,5 +190,21 @@
   function logout() { sessionCreds = null; global.APVault.clearVault(); mount('login'); }
   function currentUser() { return sessionCreds ? sessionCreds.user : null; }
 
-  global.APAuthGate = { requireAuth: requireAuth, lockNow: lockNow, logout: logout, currentUser: currentUser };
+  var LOCK_KEY = 'arenapro_aluno_autolock_min';
+  var idleTimer = null;
+  function getAutoLockMinutes() { try { return Number(localStorage.getItem(LOCK_KEY) || 0); } catch (e) { return 0; } }
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    var m = getAutoLockMinutes();
+    if (m > 0 && sessionCreds) idleTimer = setTimeout(function () { lockNow(); }, m * 60000);
+  }
+  function setAutoLockMinutes(m) {
+    try { localStorage.setItem(LOCK_KEY, String(Number(m) || 0)); } catch (e) {}
+    resetIdleTimer();
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, resetIdleTimer, { passive: true });
+  });
+
+  global.APAuthGate = { requireAuth: requireAuth, lockNow: lockNow, logout: logout, currentUser: currentUser, getAutoLockMinutes: getAutoLockMinutes, setAutoLockMinutes: setAutoLockMinutes };
 })(window);
