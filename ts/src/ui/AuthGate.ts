@@ -169,7 +169,7 @@
     var demoHint = (optsRef && optsRef.demoHint) || '';
 
     if (mode === 'pin') {
-      var hasBio = !!(global.AndroidBiometric && global.AndroidBiometric.isAvailable() && global.APSecurity2FA && global.APSecurity2FA.isBiometricEnabled());
+      var hasBio = !!(global.APSecurity2FA && global.APSecurity2FA.isBiometricEnabled());
       renderPinPad(el, {
         title: 'PIN — ' + title,
         sub: 'Toque nos números para liberar o acesso.',

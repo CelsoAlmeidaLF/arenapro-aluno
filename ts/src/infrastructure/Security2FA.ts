@@ -7,7 +7,7 @@
   'use strict';
 
   var TOTP_KEY = 'arenapro_gestao_2fa_v1';
-  var BIO_KEY = 'arenapro_aluno_bio_v1';
+  var BIO_KEY = 'arenapro_aluno_bio_v2';
   var B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
   function b32Encode(bytes) {
@@ -102,7 +102,8 @@
 
   async function isBiometricSupported() {
     try {
-      return !!(global.AndroidBiometric && global.AndroidBiometric.isAvailable());
+      if (!global.PublicKeyCredential || !navigator.credentials) return false;
+      return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
     } catch (e) { return false; }
   }
 
@@ -111,28 +112,38 @@
   }
   function isBiometricEnabled() { var b = getBio(); return !!(b && b.credId); }
 
-  function callNativeBiometric(title, subtitle) {
-    return new Promise(function (resolve, reject) {
-      if (!global.AndroidBiometric || !global.AndroidBiometric.isAvailable()) {
-        return reject(new Error('Use o app Android (APK) para biometria direta do aparelho.'));
-      }
-      global.__apBioResolve = function () { resolve(true); };
-      global.__apBioReject = function (msg) { reject(new Error(msg || 'Biometria cancelada.')); };
-      global.AndroidBiometric.authenticate(title || 'Biometria ArenaPro', subtitle || 'Use sua digital ou rosto do aparelho');
-    });
-  }
-
   async function registerBiometric(userLabel) {
-    await callNativeBiometric('Ativar Biometria', 'Confirme com o sensor biométrico do aparelho');
-    localStorage.setItem(BIO_KEY, JSON.stringify({ credId: 'android-hardware-tee', user: userLabel || 'atleta@arenapro.com', at: new Date().toISOString() }));
+    var ok = await isBiometricSupported();
+    if (!ok) throw new Error('Biometria indisponível neste aparelho.');
+    var cred = await navigator.credentials.create({
+      publicKey: {
+        rp: { name: 'ArenaPro Aluno' },
+        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'arenapro-aluno', displayName: 'ArenaPro Aluno' },
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+        attestation: 'none',
+        timeout: 60000
+      }
+    });
+    if (!cred || !cred.rawId) throw new Error('Registro biométrico cancelado.');
+    localStorage.setItem(BIO_KEY, JSON.stringify({ credId: toB64(cred.rawId), user: userLabel || 'arenapro-aluno', at: new Date().toISOString() }));
     return true;
   }
 
   async function verifyBiometric() {
     var b = getBio();
     if (!b || !b.credId) throw new Error('Biometria não configurada.');
-    await callNativeBiometric('Desbloquear ArenaPro', 'Confirme com o sensor biométrico do aparelho');
-    return { user: b.user, via: 'biometric-hardware' };
+    var a = await navigator.credentials.get({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        allowCredentials: [{ type: 'public-key', id: fromB64(b.credId), transports: ['internal'] }],
+        userVerification: 'required',
+        timeout: 60000
+      }
+    });
+    if (!a) throw new Error('Verificação biométrica cancelada.');
+    return { user: b.user, via: 'biometric' };
   }
 
   function disableBiometric() { localStorage.removeItem(BIO_KEY); }
