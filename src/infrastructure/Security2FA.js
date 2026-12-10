@@ -122,7 +122,8 @@
         rp: { name: 'ArenaPro Gestão' },
         user: { id: userId, name: userLabel || 'diretor@arenapro.com', displayName: userLabel || 'Diretor ArenaPro' },
         pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-        authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
+        authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'discouraged', requireResidentKey: false, userVerification: 'required' },
+        hints: ['client-device'],
         attestation: 'none',
         timeout: 60000
       }
@@ -139,7 +140,8 @@
     var assertion = await navigator.credentials.get({
       publicKey: {
         challenge: challenge,
-        allowCredentials: [{ id: fromB64(b.credId), type: 'public-key' }],
+        allowCredentials: [{ id: fromB64(b.credId), type: 'public-key', transports: ['internal'] }],
+        hints: ['client-device'],
         userVerification: 'required',
         timeout: 60000
       }
