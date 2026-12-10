@@ -23,11 +23,11 @@
 
 <div class="page" id="app" hidden>
   <header class="top">
-    <div class="brand"><div class="crest"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/></svg></div><div><h1>ArenaPro</h1><p id="who"></p></div></div>
+    <div class="brand"><div class="crest"><svg class="i" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div><div><h1>ArenaPro</h1><p id="who"></p></div></div>
     <div class="actions">
-      <button class="icon-btn" id="btema" aria-label="Alternar tema claro/escuro"><svg class="i moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-      <button class="icon-btn" id="bell" aria-label="Avisos"><svg class="i" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="dot"></span></button>
-      <button class="icon-btn" id="bmenu" aria-label="Conta"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+      <button class="icon-btn" id="btema" aria-label="Alternar tema claro/escuro"><svg class="i moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="i sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+      <button class="icon-btn" id="bell" aria-label="Avisos"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></button>
+      <button class="icon-btn" id="bmenu" aria-label="Conta"><svg class="i" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
     </div>
   </header>
   <p class="conn status-line" id="conn"><b></b><span>Conectando à escolinha…</span></p>
@@ -35,7 +35,7 @@
     <section class="view" id="v-inicio"><div class="stack" id="inicio"></div></section>
     <section class="view" id="v-carteirinha"><div class="stack"><div><h2 class="page-title">Carteirinha</h2><p class="page-sub">Toque no cartão para ver o verso</p></div>
       <div class="idc"><div class="flip" id="flip" role="button" tabindex="0" aria-label="Virar cartão"><div class="face front" id="front"></div><div class="face back" id="back"></div></div></div>
-      <div class="grid-2"><button class="btn" id="bflip"><svg class="i sm" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Virar</button><button class="btn pri" id="bfull"><svg class="i sm" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>Tela cheia</button></div>
+      <div class="grid-2"><button class="btn" id="bflip"><svg class="i sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>Virar</button><button class="btn pri" id="bfull"><svg class="i sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>Tela cheia</button></div>
       <div class="qrbox" id="qrbox">
         <b>Apresente na entrada do treino</b>
         <div class="qr" id="qr"></div>
@@ -46,13 +46,14 @@
     </div></section>
     <section class="view" id="v-frequencia"><div class="stack"><div><h2 class="page-title">Frequência</h2><p class="page-sub">Últimos 60 dias</p></div><div class="stack" id="freq"></div></div></section>
     <section class="view" id="v-financeiro"><div class="stack"><div><h2 class="page-title">Financeiro</h2><p class="page-sub">Mensalidades e pagamentos</p></div><div class="stack" id="fin"></div></div></section>
-    <section class="view" id="v-avisos"><div class="stack"><a class="back-link" href="#inicio"><svg class="i sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a><h2 class="page-title">Avisos</h2><div class="card" id="alist"></div></div></section>
+    <section class="view" id="v-avisos"><div class="stack"><a class="back-link" href="#inicio"><svg class="i sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Voltar</a><h2 class="page-title">Avisos</h2><div class="card" id="alist"></div></div></section>
+    <section class="view" id="v-configuracoes"><div class="stack"><div><h2 class="page-title">Configurações</h2><p class="page-sub">Aparência, notificações, servidor e conta</p></div><div class="cfg-stack" id="cfg"></div></div></section>
   </main>
 </div>
 
 <section class="login" id="login" hidden>
   <div class="intro">
-    <div class="crest" style="width:52px;height:52px;border-radius:var(--r-md)"><svg class="i" viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/></svg></div>
+    <div class="crest" style="width:52px;height:52px;border-radius:var(--r-md)"><svg class="i" viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
     <h1>Portal do Atleta</h1>
     <p class="mu">Entre com o código da carteirinha e a data de nascimento.</p>
     <p class="conn" id="lconn"><b></b><span>Conectando à escolinha…</span></p>
@@ -72,10 +73,11 @@
 </section>
 
 <nav class="nav" id="nav" aria-label="Seções" hidden><div>
-  <a href="#inicio" data-v="inicio"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>Início</a>
-  <a href="#carteirinha" data-v="carteirinha"><span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h4v4h-4z"/></svg></span>Carteirinha</a>
-  <a href="#frequencia" data-v="frequencia"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg></span>Frequência</a>
-  <a href="#financeiro" data-v="financeiro"><span><svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>Financeiro</a>
+  <a href="#inicio" data-v="inicio"><span><svg class="i" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Início</a>
+  <a href="#carteirinha" data-v="carteirinha"><span><svg class="i" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg></span>Carteirinha</a>
+  <a href="#frequencia" data-v="frequencia"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>Frequência</a>
+  <a href="#financeiro" data-v="financeiro"><span><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>Financeiro</a>
+  <a href="#configuracoes" data-v="configuracoes"><span><svg class="i" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>Ajustes</a>
 </div></nav>
 
 <div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="pan" id="shpan"></div></div>
@@ -90,11 +92,11 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="src/ui/Icons.js"></script>
+<script src="src/ui/ThemeSwitcher.js"></script>
 <script src="src/infrastructure/QrVendorAdapter.js"></script>
 <script src="config.js"></script>
 <script src="src/infrastructure/DataLayerAdapter.js"></script>
 <script src="src/ui/AppShell.js"></script>
-
-<script src="src/ui/ThemeSwitcher.js"></script>
 </body>
 </html>

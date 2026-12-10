@@ -56,7 +56,7 @@ function rInicio(){
   html=`<div><h2 class="page-title">${sauda}, ${esc(a.nome.split(' ')[0])}</h2><p class="page-sub">${DL[now.getDay()][0].toUpperCase()+DL[now.getDay()].slice(1)}, ${now.getDate()} de ${['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][now.getMonth()]}</p></div>`+html;
   html+=`<div class="hero"><div class="who"><span class="av lg" style="background:${cor(a.id)}">${esc(ini(a.nome))}</span><div><h2>${esc(a.nome)}</h2><p class="sub">${t?`${esc(t.nome)} · ${t.dias.map(x=>DS[x]).join('/')} ${t.ini}`:'Sem turma'}</p></div></div>
   <div class="metrics"><div><b>${fq==null?'—':fq+'%'}</b><span>Frequência</span></div><div><b class="txt">${esc(a.pos||'—')}</b><span>Posição</span></div><div><b>${esc(a.camisa||'—')}</b><span>Camisa</span></div></div>
-  <a class="btn pri btn-block" href="#carteirinha"><svg class="i sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h4v4h-4z"/></svg>Mostrar QR Code</a></div>`;
+  <a class="btn pri btn-block" href="#carteirinha">${APIcons.svg('qr','sm')}Mostrar QR Code</a></div>`;
   if(t&&n&&a.status!=='cancelado'){const k=ymd(n),j=st.just[a.id+'|'+k],cx=st.cancel[t.id+'|'+k],ini_=at(n,t.ini),lim=new Date(ini_-36e5),pode=now<lim&&!cx;
     const am=new Date();am.setDate(am.getDate()+1);const q=k===today()?'Hoje':k===ymd(am)?'Amanhã':DL[n.getDay()][0].toUpperCase()+DL[n.getDay()].slice(1)+', '+br(n).slice(0,5);
     const reg=st.reg[t.id+'|'+k]?.[a.id];
@@ -68,7 +68,7 @@ function rInicio(){
     ${cx?'':`<div class="btns" style="margin-top:var(--s-4)">${j?`<button class="btn" data-act="undo" ${pode?'':'disabled'}>Vou comparecer</button>`:`<button class="btn" data-act="just" ${pode?'':'disabled'}>Avisar falta</button>`}</div>
     <p class="deadline">${pode?`Avisos até ${pad(lim.getHours())}:${pad(lim.getMinutes())}${k===today()?' de hoje':' de '+br(n).slice(0,5)}`:'Prazo para avisar falta encerrado'}</p>`}</div>`}
   const ab=abertas(),c0=ab[0];
-  if(c0)html+=`<a class="card" href="#financeiro" style="text-decoration:none;color:inherit;display:block"><div class="card-h"><h3>Mensalidade</h3>${pillCob(c0)}</div><div class="split"><div class="grow"><div class="amount">${brl(c0.valor)}</div><div class="place truncate">Vence ${br(c0.venc)}${ab.length>1?` · +${ab.length-1} em aberto`:''}</div></div><svg class="i" viewBox="0 0 24 24" style="color:var(--text-3)"><path d="M9 18l6-6-6-6"/></svg></div></a>`;
+  if(c0)html+=`<a class="card" href="#financeiro" style="text-decoration:none;color:inherit;display:block"><div class="card-h"><h3>Mensalidade</h3>${pillCob(c0)}</div><div class="split"><div class="grow"><div class="amount">${brl(c0.valor)}</div><div class="place truncate">Vence ${br(c0.venc)}${ab.length>1?` · +${ab.length-1} em aberto`:''}</div></div>${APIcons.svg('chevronRight')}</div></a>`;
   const ag=agenda().slice(0,3);
   html+=`<div class="card"><div class="card-h"><h3>Agenda</h3></div>${ag.length?ag.map(x=>{const d=pd(x.d);return `<div class="ag"><div class="date" style="--c:${x.c}"><b>${pad(d.getDate())}</b><span>${MS[d.getMonth()]}</span></div><div class="grow"><div class="strong truncate">${esc(x.t)}</div><div class="sm mu truncate">${esc(x.s)}</div></div></div>`}).join(''):'<p class="empty">Sem eventos nas próximas semanas.</p>'}</div>`;
   $('#inicio').innerHTML=html;
@@ -111,10 +111,61 @@ function rFin(){
   ${ab.length?`<div class="card"><div class="card-h"><h3>Para pagar</h3></div>${ab.map(c=>{const cp=st.comp[c.id];return `<div class="bill"><div class="split"><div class="grow"><div class="strong truncate">${esc(c.desc)}</div><div class="sm mu">Vence ${br(c.venc)}</div></div><div class="amount" style="font-size:var(--fs-lg)">${brl(c.valor)}</div></div>
     ${cp?.status==='recusado'?`<div class="alert bad"><span>Comprovante recusado: ${esc(cp.motivo||'sem motivo')}. Envie outro.</span></div>`:''}
     <div class="split">${pillCob(c)}${cp?.status==='analise'?`<span class="xs mu">Enviado ${br(cp.at.slice(0,10))}</span>`:`<button class="btn pri btn-sm" data-pagar="${esc(c.id)}">Pagar</button>`}</div></div>`}).join('')}</div>`:''}
-  <div class="card"><div class="card-h"><h3>Pagamentos</h3>${pg.length>4?`<button class="btn btn-ghost btn-sm" data-act="vertodos">${verTodos?'Ver menos':'Ver todos'}</button>`:''}</div><div class="list">${lista.map(c=>`<button class="item" data-rec="${esc(c.id)}"><span class="ico"><svg class="i sm" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><span class="body"><span class="t">${esc(rot(c.desc))}</span><span class="s">${/^Mensalidade/i.test(c.desc)?'Mensalidade · ':''}${br(c.pagoEm)} · ${esc(c.forma||'')}</span></span><span class="trail num">${brl(c.valor)}</span></button>`).join('')||'<p class="empty">Nenhum pagamento ainda.</p>'}</div></div>`;
+  <div class="card"><div class="card-h"><h3>Pagamentos</h3>${pg.length>4?`<button class="btn btn-ghost btn-sm" data-act="vertodos">${verTodos?'Ver menos':'Ver todos'}</button>`:''}</div><div class="list">${lista.map(c=>`<button class="item" data-rec="${esc(c.id)}"><span class="ico">${APIcons.svg('check','sm')}</span><span class="body"><span class="t">${esc(rot(c.desc))}</span><span class="s">${/^Mensalidade/i.test(c.desc)?'Mensalidade · ':''}${br(c.pagoEm)} · ${esc(c.forma||'')}</span></span><span class="trail num">${brl(c.valor)}</span></button>`).join('')||'<p class="empty">Nenhum pagamento ainda.</p>'}</div></div>`;
 }
 function rAvisos(){const l=meusAvisos(),li=lidos();$('#alist').innerHTML=l.map(v=>`<article class="notice"><h4>${li.includes(v.id)?'':'<span class="new"></span>'}<span class="truncate">${esc(v.titulo)}</span></h4><p>${esc(v.msg)}</p><time>${br((v.em||'').slice(0,10))} · ${(v.em||'').slice(11,16)}</time></article>`).join('')||'<p class="empty">Nenhum aviso por enquanto.</p>'}
 function bell(){const li=lidos();$('#bell').classList.toggle('on',meusAvisos().some(v=>!li.includes(v.id)))}
+
+const PREFS_KEY='arenapro_aluno_prefs';
+function getPrefs(){return Object.assign({lembreteTreino:true,alertaMensalidade:true,qrBrilho:true,haptics:true},store.get(PREFS_KEY,{}))}
+function setPref(k,v){const p=getPrefs();p[k]=v;store.set(PREFS_KEY,p)}
+function rConfig(){
+  const a=A(),t=T(),p=getPrefs(),club=APTheme.getClub(),mode=APTheme.getMode(),isFb=sync.mode()==='firebase';
+  const el=$('#cfg');if(!el||!a)return;
+  const sw=(k,title,sub)=>`<div class="cfg-row"><div class="cfg-row-txt"><b>${title}</b><small>${sub}</small></div><label class="cfg-toggle"><input type="checkbox" data-pref="${k}" ${p[k]?'checked':''}><span class="cfg-slider"></span></label></div>`;
+  el.innerHTML=`
+  <div class="cfg-card">
+    <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('palette','sm')}</span>Aparência e Tema do Clube</div>
+    <p class="cfg-sub">Personalize as cores da sua escolinha e o contraste da tela.</p>
+    <div class="mode-seg" role="group" aria-label="Modo de cor">
+      <button type="button" data-mode="light" aria-pressed="${mode==='light'}">${APIcons.svg('sun','sm')}Campo Claro</button>
+      <button type="button" data-mode="dark" aria-pressed="${mode==='dark'}">${APIcons.svg('moon','sm')}Tático Escuro</button>
+    </div>
+    <div class="club-grid" role="group" aria-label="Tema do clube">
+      ${APTheme.CLUBS.map(c=>`<button type="button" class="club-card" data-club="${c.id}" aria-pressed="${club===c.id}">
+        <span class="club-swatch" style="background:${c.color}">${club===c.id?APIcons.svg('check','sm'):''}</span>
+        <span><b>${c.name}</b><small>${c.desc}</small></span>
+      </button>`).join('')}
+    </div>
+  </div>
+  <div class="cfg-card">
+    <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('sliders','sm')}</span>Preferências do Atleta</div>
+    ${sw('lembreteTreino','Lembrete de treino','Destaca o próximo treino com 1h de antecedência')}
+    ${sw('alertaMensalidade','Alerta de mensalidade','Exibe aviso de vencimento na tela inicial')}
+    ${sw('qrBrilho','Alto contraste no QR Code','Otimiza a leitura na portaria da escolinha')}
+    ${sw('haptics','Feedback tátil','Vibração suave em ações e confirmações')}
+  </div>
+  <div class="cfg-card">
+    <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('cloud','sm')}</span>Servidor e Sincronização</div>
+    <p class="cfg-sub">${esc(CONN[conn]?.[1]||'Conectado')} · Modo: <b>${isFb?'Firebase':'Demonstração local'}</b></p>
+    ${isFb?(sync.fixedConfig()?'<p class="xs mu">Servidor configurado pela escolinha.</p>':'<div class="cfg-actions"><button type="button" class="btn dan" data-act="fboff">'+APIcons.svg('cloud','sm')+'Desconectar Firebase</button></div>'):`<label class="field"><span class="lbl">Configuração Firebase (JSON)</span><textarea class="inp" id="cfgFbJson" rows="4" style="font:12.5px/1.4 var(--mono)" placeholder='{"apiKey":"...","projectId":"..."}'></textarea></label><div class="cfg-actions"><button type="button" class="btn pri" data-act="cfgFbSave">${APIcons.svg('cloud','sm')}Conectar servidor</button></div>`}
+    <div class="cfg-actions" style="margin-top:4px">
+      <button type="button" class="btn" data-act="clearCache">${APIcons.svg('trash','sm')}Limpar cache local</button>
+    </div>
+  </div>
+  <div class="cfg-card">
+    <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('user','sm')}</span>Conta do Atleta</div>
+    <div class="cfg-meta">
+      <div><span>Matrícula</span><b>${esc(a.id)}</b></div>
+      <div><span>Turma</span><b>${esc(t?.nome||'—')}</b></div>
+      <div><span>Responsável</span><b>${esc(a.resp||'—')}</b></div>
+      <div><span>Versão</span><b>v2.3.0</b></div>
+    </div>
+    <div class="cfg-actions">
+      <button type="button" class="btn dan" data-act="logout">${APIcons.svg('logout','sm')}Sair da conta</button>
+    </div>
+  </div>`;
+}
 
 function render(){
   const a=A(),loadedAll=got.size>=COLS.length||sync.mode()==='local';
@@ -122,11 +173,12 @@ function render(){
   $('#login').hidden=!showLogin;$('#app').hidden=showLogin;$('#nav').hidden=showLogin;
   if(showLogin){if(me&&loadedAll&&st.alunos.length){me=null;store.set('arenapro_aluno_id',null)}return}
   $('#who').textContent=`${a.nome} · ${T()?.nome||'sem turma'}`;
-  rInicio();rCard();rFreq();rFin();rAvisos();bell();
+  rInicio();rCard();rFreq();rFin();rAvisos();rConfig();bell();
 }
 let rt;const later=()=>{clearTimeout(rt);rt=setTimeout(render,120)};
-function route(){const v=(location.hash||'#inicio').slice(1),ok=['inicio','carteirinha','frequencia','financeiro','avisos'].includes(v)?v:'inicio';
+function route(){const v=(location.hash||'#inicio').slice(1),ok=['inicio','carteirinha','frequencia','financeiro','avisos','configuracoes'].includes(v)?v:'inicio';
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));$$('.nav a').forEach(x=>{x.classList.toggle('on',x.dataset.v===ok);x.toggleAttribute('aria-current',x.dataset.v===ok)});
+  if(ok==='configuracoes')rConfig();
   if(ok==='avisos'&&me){rAvisos();setTimeout(()=>{store.set('arenapro_lidos_'+me,meusAvisos().map(v=>v.id));bell()},1200)}scrollTo(0,0)}
 
 /* ---------- ações ---------- */
@@ -144,8 +196,14 @@ function recibo(id){const c=st.cob.find(x=>x.id===id),a=A();const n='R'+String(A
 function copiar(t,ok){try{navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toast('Não foi possível copiar'))}catch(e){toast('Não foi possível copiar')}}
 let compRef=null;
 document.addEventListener('click',e=>{
+  const mBtn=e.target.closest('[data-mode]');if(mBtn){APTheme.setMode(mBtn.dataset.mode);rConfig();return}
+  const cBtn=e.target.closest('[data-club]');if(cBtn){APTheme.setClub(cBtn.dataset.club);rConfig();toast('Tema do clube atualizado');return}
   const t=e.target.closest('[data-act],[data-pagar],[data-comp],[data-rec],[data-close]');if(!t)return;const d=t.dataset;
   if(d.act==='vertodos'){verTodos=!verTodos;rFin()}
+  if(d.act==='logout'){me=null;store.set('arenapro_aluno_id',null);closeSheet();render();toast('Sessão encerrada')}
+  if(d.act==='clearCache'){try{localStorage.removeItem('arenapro_aluno_cache');toast('Cache limpo. Recarregando…');setTimeout(()=>location.reload(),600)}catch(err){}}
+  if(d.act==='fboff'){sync.setFirebase(null);location.reload()}
+  if(d.act==='cfgFbSave'){try{const c=JSON.parse($('#cfgFbJson').value);if(!c.projectId)throw 0;sync.setFirebase(c);location.reload()}catch(err){toast('JSON inválido: informe projectId')}}
   if(d.act==='just'){const n=proximo(),tt=T();openSheet(`<h3>Avisar falta</h3><p class="sub">${esc(tt.nome)} · ${br(n)} às ${tt.ini}</p>
     <form id="fjust" style="margin-top:var(--s-5)"><label class="field"><span class="lbl">Motivo</span><select class="inp" name="motivo"><option>Doença</option><option>Viagem</option><option>Compromisso escolar</option><option>Consulta médica</option><option>Outro</option></select></label>
     <label class="field"><span class="lbl">Observação (opcional)</span><textarea class="inp" name="obs" rows="3" maxlength="200"></textarea></label>
@@ -165,6 +223,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     me=a.id;store.set('arenapro_aluno_id',me);$('#lerr').textContent='';location.hash='inicio';render();route()}
 });
 $('#fcomp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!compRef)return;st.comp[compRef]={aluno:me,at:new Date().toISOString(),arq:f.name.slice(0,80),status:'analise'};salvar();closeSheet();render();toast('Comprovante enviado. A escolinha vai conferir.')});
+document.addEventListener('change',e=>{const inp=e.target.closest('[data-pref]');if(!inp)return;setPref(inp.dataset.pref,inp.checked);toast('Preferência salva')});
+window.addEventListener('arenapro:themechange',()=>{if(location.hash==='#configuracoes')rConfig()});
 $('#sh').addEventListener('click',e=>{if(e.target.id==='sh')closeSheet()});
 $('#bell').addEventListener('click',()=>location.hash='avisos');
 $('#bmenu').addEventListener('click',()=>{const a=A(),t=T();openSheet(`<h3>${esc(a.nome)}</h3><p class="sub">${esc(a.id)}</p>
