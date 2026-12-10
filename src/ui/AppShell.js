@@ -159,7 +159,7 @@ function rConfig(){
       <div><span>Matrícula</span><b>${esc(a.id)}</b></div>
       <div><span>Turma</span><b>${esc(t?.nome||'—')}</b></div>
       <div><span>Responsável</span><b>${esc(a.resp||'—')}</b></div>
-      <div><span>Versão</span><b>v3.0.1</b></div>
+      <div><span>Versão</span><b>v3.0.2</b></div>
     </div>
     <label class="field" style="margin-top:4px"><span class="lbl">Bloqueio automático por inatividade</span><select class="inp" id="autolockSel"><option value="0" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===0?'selected':''}>Desativado</option><option value="2" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===2?'selected':''}>2 minutos</option><option value="5" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===5?'selected':''}>5 minutos</option><option value="15" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===15?'selected':''}>15 minutos</option></select></label>
     <div class="cfg-actions">
@@ -184,13 +184,17 @@ function route(){const v=(location.hash||'#inicio').slice(1),ok=['inicio','carte
   if(ok==='avisos'&&me){rAvisos();setTimeout(()=>{store.set('arenapro_lidos_'+me,meusAvisos().map(v=>v.id));bell()},1200)}scrollTo(0,0)}
 
 /* ---------- ações ---------- */
-function pagar(id){const c=st.cob.find(x=>x.id===id);if(!c)return;const pixCfg=JSON.parse(localStorage.getItem('arenapro_pix_cfg')||'{}');const code=(window.APPix&&pixCfg.key)?APPix.generate({key:pixCfg.key,name:pixCfg.name||'ARENAPRO ESCOLINHA',city:pixCfg.city||'SAO PAULO',amount:c.valor,txid:String(c.aluno).replace(/\W/g,'')}):(window.APPix?APPix.generate({key:'escolinha@arenapro.com',name:'ARENAPRO ESCOLINHA',city:'SAO PAULO',amount:c.valor,txid:String(c.aluno).replace(/\W/g,'')}):`PIX-ARENAPRO-${c.aluno}-${c.valor.toFixed(2)}`);
+// Sem chave Pix configurada não existe código: nunca usar chave de exemplo, porque o banco a aceitaria como válida.
+function codigoPix(c){let cfg={};try{cfg=JSON.parse(localStorage.getItem('arenapro_pix_cfg')||'{}')||{}}catch(e){}
+  const key=String(cfg.key||'').trim();if(!key||!window.APPix)return'';
+  return APPix.generate({key,name:cfg.name||'ARENAPRO ESCOLINHA',city:cfg.city||'SAO PAULO',amount:c.valor,txid:String(c.aluno).replace(/\W/g,'')})}
+function pagar(id){const c=st.cob.find(x=>x.id===id);if(!c)return;const code=codigoPix(c);
   openSheet(`<h3>${esc(c.desc)}</h3><p class="sub">Vence ${br(c.venc)}</p><div class="amount" style="margin-top:var(--s-4);font-size:var(--fs-display)">${brl(c.valor)}</div>
-  <label class="field" style="margin-top:var(--s-5)"><span class="lbl">Pix copia e cola</span><div class="split"><input class="inp grow" readonly value="${esc(code)}" style="font:13px var(--mono)"><button class="btn pri" id="bcopy">Copiar</button></div></label>
+  ${code?`<label class="field" style="margin-top:var(--s-5)"><span class="lbl">Pix copia e cola</span><div class="split"><input class="inp grow" readonly value="${esc(code)}" style="font:13px var(--mono)"><button class="btn pri" id="bcopy">Copiar</button></div></label>
   <ol class="stack stack-sm sm mu" style="margin-top:var(--s-4);list-style:decimal;padding-left:var(--s-5)"><li>Pague no app do seu banco</li><li>Envie o comprovante aqui</li><li>O recibo aparece após a conferência</li></ol>
-  <p class="hint xs">Código de exemplo, não é um Pix real.</p>
+  <p class="hint xs">Antes de pagar, confira no app do banco se o nome do recebedor é o da escolinha.</p>`:`<p class="sm mu" id="pix-indisponivel" role="status" style="margin-top:var(--s-5)">Pix indisponível neste app. Peça os dados de pagamento à secretaria da escolinha e, depois de pagar, envie o comprovante aqui.</p>`}
   <div class="btns"><button class="btn" data-close>Fechar</button><button class="btn pri" data-comp="${esc(c.id)}">Enviar comprovante</button></div>`);
-  $('#bcopy').onclick=()=>copiar(code,'Código Pix copiado')}
+  if(code)$('#bcopy').onclick=()=>copiar(code,'Código Pix copiado')}
 function recibo(id){const c=st.cob.find(x=>x.id===id),a=A();const n='R'+String(AP.fnv(c.id)%90000+10000);
   const txt=`RECIBO ${n}\nArenaPro Escolinha de Futebol\nAluno: ${a.nome} (${a.id})\nResponsável: ${a.resp}\nReferente a: ${c.desc}\nValor: ${brl(c.valor)}\nPago em: ${br(c.pagoEm)} via ${c.forma}`;
   openSheet(`<h3>Recibo ${n}</h3><p class="sub">Pagamento confirmado pela escolinha</p><dl class="kv"><dt>Aluno</dt><dd>${esc(a.nome)}</dd><dt>Matrícula</dt><dd>${esc(a.id)}</dd><dt>Responsável</dt><dd>${esc(a.resp)}</dd><dt>Referente a</dt><dd>${esc(c.desc)}</dd><dt>Pago em</dt><dd>${br(c.pagoEm)}</dd><dt>Forma</dt><dd>${esc(c.forma)}</dd><dt>Valor</dt><dd><b>${brl(c.valor)}</b></dd></dl>
@@ -198,8 +202,9 @@ function recibo(id){const c=st.cob.find(x=>x.id===id),a=A();const n='R'+String(A
 function copiar(t,ok){try{navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toast('Não foi possível copiar'))}catch(e){toast('Não foi possível copiar')}}
 let compRef=null;
 document.addEventListener('click',e=>{
-  const mBtn=e.target.closest('[data-mode]');if(mBtn){APTheme.setMode(mBtn.dataset.mode);rConfig();return}
-  const cBtn=e.target.closest('[data-club]');if(cBtn){APTheme.setClub(cBtn.dataset.club);rConfig();toast('Tema do clube atualizado');return}
+  // O tema grava data-mode e data-club no <html>; sem o :not(html), qualquer clique seria tratado como troca de tema.
+  const mBtn=e.target.closest('[data-mode]:not(html)');if(mBtn){APTheme.setMode(mBtn.dataset.mode);rConfig();return}
+  const cBtn=e.target.closest('[data-club]:not(html)');if(cBtn){APTheme.setClub(cBtn.dataset.club);rConfig();toast('Tema do clube atualizado');return}
   const t=e.target.closest('[data-act],[data-pagar],[data-comp],[data-rec],[data-close]');if(!t)return;const d=t.dataset;
   if(d.act==='vertodos'){verTodos=!verTodos;rFin()}
   if(d.act==='lockPin'){window.APAuthGate?.lockNow();return}
