@@ -49,26 +49,32 @@
     var s = document.createElement('style');
     s.id = 'apAuthGateCss';
     s.textContent = [
-      '.ap-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg,#0E1210) 94%,transparent);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);overflow-y:auto}',
+      '.ap-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--brand,#0F6B3B) 14%,transparent),transparent 62%),var(--bg,#0E1210);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);overflow-y:auto}',
       '.ap-gate[hidden]{display:none}',
-      '.ap-gate-card{width:100%;max-width:380px;background:var(--surface,#171D1A);border:1px solid var(--border,#2C3733);border-radius:22px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px}',
+      '.ap-gate-card{width:100%;max-width:360px;background:color-mix(in srgb,var(--surface,#171D1A) 88%,transparent);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid color-mix(in srgb,var(--border,#2C3733) 85%,transparent);border-radius:28px;padding:28px 22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:16px}',
+      '.ap-gate-card.pin-mode{align-items:center;text-align:center}',
       '.ap-gate-head{display:flex;align-items:center;gap:12px}',
-      '.ap-gate-ic{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--brand,#0F6B3B) 18%,transparent);color:var(--brand,#6FCF97);display:grid;place-items:center;flex:none}',
-      '.ap-gate-head h2{margin:0;font-size:18px;font-weight:700;color:var(--text)}',
-      '.ap-gate-head p{margin:2px 0 0;font-size:12.5px;color:var(--text-2)}',
+      '.ap-gate-card.pin-mode .ap-gate-head{flex-direction:column;gap:10px;text-align:center}',
+      '.ap-gate-ic{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--brand,#0F6B3B) 22%,transparent),color-mix(in srgb,var(--brand,#0F6B3B) 8%,transparent));border:1px solid color-mix(in srgb,var(--brand,#0F6B3B) 32%,transparent);color:var(--brand,#6FCF97);display:grid;place-items:center;flex:none;box-shadow:0 8px 24px color-mix(in srgb,var(--brand,#0F6B3B) 18%,transparent)}',
+      '.ap-gate-head h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em;color:var(--text)}',
+      '.ap-gate-head p{margin:4px 0 0;font-size:13px;color:var(--text-2);line-height:1.4}',
       '.ap-pw-wrap{position:relative;display:flex;align-items:center}',
       '.ap-pw-wrap input{width:100%;padding-right:44px}',
       '.ap-pw-eye{position:absolute;right:6px;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--text-2);display:grid;place-items:center;cursor:pointer}',
-      '.ap-gate-err{color:#E08585;font-size:12.5px;min-height:18px;text-align:center}',
-      '.ap-gate-hint{font-size:12px;color:var(--text-2);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;line-height:1.45}',
-      '.ap-gate-link{background:none;border:0;color:var(--brand);font:600 13px/1 inherit;cursor:pointer;padding:6px 0;text-align:center}',
-      '.ap-pin-dots{display:flex;justify-content:center;gap:14px;padding:10px 0 6px}',
-      '.ap-pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border);background:transparent;transition:transform .12s,background .12s,border-color .12s}',
-      '.ap-pin-dot.on{background:var(--brand);border-color:var(--brand);transform:scale(1.15)}',
-      '.ap-pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto;width:100%}',
-      '.ap-pin-key{height:60px;border-radius:16px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:600 22px/1 var(--mono,monospace);display:grid;place-items:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .12s}',
-      '.ap-pin-key:active{transform:scale(.94);background:color-mix(in srgb,var(--brand) 18%,var(--bg))}',
-      '.ap-pin-key.fn{background:transparent;border-color:transparent;color:var(--text-2)}'
+      '.ap-gate-err{color:#E08585;font-size:12.5px;font-weight:600;min-height:18px;text-align:center}',
+      '.ap-gate-hint{font-size:12px;color:var(--text-2);background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px;line-height:1.45}',
+      '.ap-gate-link{background:none;border:0;color:var(--brand);font:600 13px/1.2 inherit;cursor:pointer;padding:8px 12px;border-radius:10px;text-align:center;transition:background .15s}',
+      '.ap-gate-link:active{background:color-mix(in srgb,var(--brand) 12%,transparent)}',
+      '.ap-pin-dots{display:flex;justify-content:center;gap:14px;padding:6px 0 2px}',
+      '.ap-pin-dots.shake{animation:apShake .36s cubic-bezier(.36,.07,.19,.97)}',
+      '@keyframes apShake{15%,85%{transform:translateX(-4px)}30%,70%{transform:translateX(6px)}45%,55%{transform:translateX(-6px)}}',
+      '.ap-pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--text-2) 45%,transparent);background:transparent;transition:transform .14s cubic-bezier(.34,1.56,.64,1),background .14s,border-color .14s,box-shadow .14s}',
+      '.ap-pin-dot.on{background:var(--brand);border-color:var(--brand);transform:scale(1.22);box-shadow:0 0 12px color-mix(in srgb,var(--brand) 48%,transparent)}',
+      '.ap-pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:276px;margin:4px auto 0;width:100%}',
+      '.ap-pin-key{height:64px;border-radius:20px;border:1px solid color-mix(in srgb,var(--border) 90%,transparent);background:color-mix(in srgb,var(--bg) 78%,var(--surface));color:var(--text);font:600 24px/1 var(--mono,monospace);font-variant-numeric:tabular-nums;display:grid;place-items:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .08s,background .12s,border-color .12s}',
+      '.ap-pin-key:active{transform:scale(.92);background:color-mix(in srgb,var(--brand) 20%,var(--bg));border-color:var(--brand)}',
+      '.ap-pin-key.fn{background:transparent;border-color:transparent;box-shadow:none;color:var(--text-2)}',
+      '.ap-pin-key.bio{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent);border-color:color-mix(in srgb,var(--brand) 28%,transparent)}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -90,13 +96,13 @@
     var digits = '';
     var hasBio = !!cfg.showBio;
     el.innerHTML =
-      '<div class="ap-gate-card">' +
+      '<div class="ap-gate-card pin-mode">' +
         '<div class="ap-gate-head"><span class="ap-gate-ic">' + LOCK_IC + '</span><div><h2>' + cfg.title + '</h2><p>' + cfg.sub + '</p></div></div>' +
-        '<div class="ap-pin-dots">' + [0,1,2,3,4,5].map(function () { return '<span class="ap-pin-dot"></span>'; }).join('') + '</div>' +
+        '<div class="ap-pin-dots" id="apPinDots">' + [0,1,2,3,4,5].map(function () { return '<span class="ap-pin-dot"></span>'; }).join('') + '</div>' +
         '<div class="ap-gate-err" id="apGateErr"></div>' +
         '<div class="ap-pin-pad">' +
           ['1','2','3','4','5','6','7','8','9'].map(function (d) { return '<button type="button" class="ap-pin-key" data-digit="' + d + '">' + d + '</button>'; }).join('') +
-          (hasBio ? '<button type="button" class="ap-pin-key fn" id="apBioBtn" aria-label="Desbloquear com Biometria">' + BIO_IC + '</button>' : '<span></span>') +
+          (hasBio ? '<button type="button" class="ap-pin-key fn bio" id="apBioBtn" aria-label="Desbloquear com Biometria">' + BIO_IC + '</button>' : '<span></span>') +
           '<button type="button" class="ap-pin-key" data-digit="0">0</button>' +
           '<button type="button" class="ap-pin-key fn" id="apPinBack" aria-label="Apagar">' + BACK_IC + '</button>' +
         '</div>' +
@@ -117,6 +123,8 @@
         var code = digits;
         try { await cfg.onComplete(code); } catch (e) {
           digits = ''; syncDots();
+          var dotsWrap = document.getElementById('apPinDots');
+          if (dotsWrap) { dotsWrap.classList.remove('shake'); void dotsWrap.offsetWidth; dotsWrap.classList.add('shake'); }
           err.textContent = e.message || 'PIN incorreto.';
           if (navigator.vibrate) try { navigator.vibrate([40, 40, 40]); } catch (x) {}
         }
