@@ -1,0 +1,12 @@
+{
+  "enabled": false,
+  "environment": "test",
+  "firebase": {
+    "apiKey": "",
+    "authDomain": "",
+    "projectId": "",
+    "storageBucket": "",
+    "messagingSenderId": "",
+    "appId": ""
+  }
+}

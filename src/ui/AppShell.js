@@ -26,7 +26,7 @@ const CONN={connecting:['','Conectando à escolinha…'],slow:['warn','A escolin
   local:['warn','Modo demonstração (sem servidor)'],fbfail:['warn','Não foi possível carregar o Firebase'],error:['warn','Erro de conexão com a escolinha'],werr:['warn','Não foi possível enviar: verifique sua permissão de acesso']};
 function setConn(s,code){conn=s;const [k,t]=CONN[s]||CONN.connecting;['#conn','#lconn'].forEach(sel=>{const el=$(sel);el.classList.remove('c-on','c-warn');if(k)el.classList.add('c-'+k);el.querySelector('span').textContent=t+(s==='error'&&code?` (${code})`:'')});
   if(s==='werr')toast(CONN.werr[1]);
-  $('#fbx').hidden=sync.mode()==='firebase'&&sync.fixedConfig();$('#demohint').hidden=sync.mode()==='firebase';
+  $('#demohint').hidden=sync.mode()==='firebase';
   if(['local','fbfail'].includes(s)&&!st.alunos.length){demo=true;Object.assign(st,AP.seed())}
   if(['local','fbfail','error'].includes(s))render()}
 
@@ -146,10 +146,9 @@ function rConfig(){
     ${sw('haptics','Feedback tátil','Vibração suave em ações e confirmações')}
   </div>
   <div class="cfg-card">
-    <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('cloud','sm')}</span>Servidor e Sincronização</div>
-    <p class="cfg-sub">${esc(CONN[conn]?.[1]||'Conectado')} · Modo: <b>${isFb?'Firebase':'Demonstração local'}</b></p>
-    ${isFb?(sync.fixedConfig()?'<p class="xs mu">Servidor configurado pela escolinha.</p>':'<div class="cfg-actions"><button type="button" class="btn dan" data-act="fboff">'+APIcons.svg('cloud','sm')+'Desconectar Firebase</button></div>'):`<label class="field"><span class="lbl">Configuração Firebase (JSON)</span><textarea class="inp" id="cfgFbJson" rows="4" style="font:12.5px/1.4 var(--mono)" placeholder='{"apiKey":"...","projectId":"..."}'></textarea></label><div class="cfg-actions"><button type="button" class="btn pri" data-act="cfgFbSave">${APIcons.svg('cloud','sm')}Conectar servidor</button></div>`}
-    <div class="cfg-actions" style="margin-top:4px">
+    <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('database','sm')}</span>Dados e Armazenamento Local</div>
+    <p class="cfg-sub">Limpe o cache local para recarregar os dados mais recentes da escolinha.</p>
+    <div class="cfg-actions">
       <button type="button" class="btn" data-act="clearCache">${APIcons.svg('trash','sm')}Limpar cache local</button>
     </div>
   </div>
@@ -159,7 +158,7 @@ function rConfig(){
       <div><span>Matrícula</span><b>${esc(a.id)}</b></div>
       <div><span>Turma</span><b>${esc(t?.nome||'—')}</b></div>
       <div><span>Responsável</span><b>${esc(a.resp||'—')}</b></div>
-      <div><span>Versão</span><b>v2.3.0</b></div>
+      <div><span>Versão</span><b>v2.3.1</b></div>
     </div>
     <div class="cfg-actions">
       <button type="button" class="btn dan" data-act="logout">${APIcons.svg('logout','sm')}Sair da conta</button>
@@ -202,8 +201,6 @@ document.addEventListener('click',e=>{
   if(d.act==='vertodos'){verTodos=!verTodos;rFin()}
   if(d.act==='logout'){me=null;store.set('arenapro_aluno_id',null);closeSheet();render();toast('Sessão encerrada')}
   if(d.act==='clearCache'){try{localStorage.removeItem('arenapro_aluno_cache');toast('Cache limpo. Recarregando…');setTimeout(()=>location.reload(),600)}catch(err){}}
-  if(d.act==='fboff'){sync.setFirebase(null);location.reload()}
-  if(d.act==='cfgFbSave'){try{const c=JSON.parse($('#cfgFbJson').value);if(!c.projectId)throw 0;sync.setFirebase(c);location.reload()}catch(err){toast('JSON inválido: informe projectId')}}
   if(d.act==='just'){const n=proximo(),tt=T();openSheet(`<h3>Avisar falta</h3><p class="sub">${esc(tt.nome)} · ${br(n)} às ${tt.ini}</p>
     <form id="fjust" style="margin-top:var(--s-5)"><label class="field"><span class="lbl">Motivo</span><select class="inp" name="motivo"><option>Doença</option><option>Viagem</option><option>Compromisso escolar</option><option>Consulta médica</option><option>Outro</option></select></label>
     <label class="field"><span class="lbl">Observação (opcional)</span><textarea class="inp" name="obs" rows="3" maxlength="200"></textarea></label>
@@ -232,7 +229,6 @@ $('#bmenu').addEventListener('click',()=>{const a=A(),t=T();openSheet(`<h3>${esc
   <p class="conn" style="margin-top:var(--s-4)"><b style="background:${(CONN[conn]?.[0]==='on')?'var(--brand)':'var(--amber-400)'}"></b><span>${esc(CONN[conn]?.[1]||'')}</span></p>
   <div class="btns"><button class="btn" data-close>Fechar</button><button class="btn dan" id="bsair">Sair</button></div>`);
   $('#bsair').onclick=()=>{me=null;store.set('arenapro_aluno_id',null);closeSheet();render()}});
-$('#fbsave').addEventListener('click',()=>{try{const c=JSON.parse($('#fbcfg').value);if(!c.projectId)throw 0;sync.setFirebase(c);location.reload()}catch(e){toast('Configuração inválida: precisa ser o JSON com projectId')}});
 $('#bflip').addEventListener('click',()=>$('#flip').classList.toggle('b'));$('#flip').addEventListener('click',()=>$('#flip').classList.toggle('b'));$('#flip').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#flip').classList.toggle('b')}});
 $('#bfull').addEventListener('click',()=>{$('#full').classList.add('on');try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}});
 $('#fclose').addEventListener('click',()=>{$('#full').classList.remove('on');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}});

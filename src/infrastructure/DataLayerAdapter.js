@@ -69,7 +69,18 @@ const AP=(()=>{
   const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
   let mode='local',api=null,cols=[],writable=[],onData=()=>{},onStatus=()=>{};
   const loaded=new Set(),synced={},queue=[];let running=0;
-  const fbConfig=()=>{if(window.ARENAPRO_FIREBASE&&window.ARENAPRO_FIREBASE.projectId)return window.ARENAPRO_FIREBASE;if(FIREBASE_CONFIG)return FIREBASE_CONFIG;try{return JSON.parse(localStorage.getItem('arenapro_firebase')||'null')}catch(e){return null}};
+  let remoteFbCfg=null;
+  const fbConfig=()=>{if(remoteFbCfg&&remoteFbCfg.projectId)return remoteFbCfg;if(window.ARENAPRO_FIREBASE&&window.ARENAPRO_FIREBASE.projectId)return window.ARENAPRO_FIREBASE;if(FIREBASE_CONFIG)return FIREBASE_CONFIG;return null};
+  async function loadServerConfig(){
+    try{
+      const r=await fetch('firebase-config.json',{cache:'no-store'});
+      if(!r.ok)return null;
+      const j=await r.json();
+      if(j&&j.enabled&&j.firebase&&j.firebase.projectId){remoteFbCfg=j.firebase;return remoteFbCfg}
+      if(j&&j.projectId){remoteFbCfg=j;return remoteFbCfg}
+    }catch(e){}
+    return null;
+  }
   const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 
   function firebaseApi(){
@@ -111,6 +122,7 @@ const AP=(()=>{
   async function start(o){
     cols=o.cols;writable=o.writable;onData=o.onData;onStatus=o.onStatus||onStatus;
     {
+      await loadServerConfig();
       const cfg=fbConfig();
       if(!cfg){mode='local';onStatus('local');return mode}
       try{
