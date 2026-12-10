@@ -150,15 +150,15 @@ function rConfig(){
     <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('database','sm')}</span>Dados e Armazenamento Local</div>
     <p class="cfg-sub">Limpe o cache local para recarregar os dados mais recentes da escolinha.</p>
     <div class="cfg-actions">
-      <button type="button" class="btn" data-act="clearCache">${APIcons.svg('trash','sm')}Limpar cache local</button>
+      <button type="button" class="btn" data-act="clearCache">${APIcons.svg('trash','sm')}Limpar</button>
     </div>
   </div>
   <div class="cfg-card">
     <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('download','sm')}</span>Aplicativo no Celular</div>
     <p class="cfg-sub">${window.APPwa?.isStandalone?.() ? 'Aplicativo instalado em modo tela cheia.' : 'Instale na tela inicial ou atualize para a versão mais recente.'}</p>
     <div class="cfg-actions">
-      <button type="button" class="btn pri" data-act="pwaInstall">${APIcons.svg('download','sm')}${window.APPwa?.isStandalone?.() ? 'Instalado' : 'Instalar no celular'}</button>
-      <button type="button" class="btn" data-act="pwaUpdate">${APIcons.svg('refresh','sm')}Atualizar aplicativo</button>
+      <button type="button" class="btn pri" data-act="pwaInstall">${APIcons.svg('download','sm')}${window.APPwa?.isStandalone?.() ? 'Instalado' : 'Instalar'}</button>
+      <button type="button" class="btn" data-act="pwaUpdate">${APIcons.svg('refresh','sm')}Atualizar</button>
     </div>
   </div>
   <div class="cfg-card">
@@ -167,12 +167,12 @@ function rConfig(){
       <div><span>Matrícula</span><b>${esc(a.id)}</b></div>
       <div><span>Turma</span><b>${esc(t?.nome||'—')}</b></div>
       <div><span>Responsável</span><b>${esc(a.resp||'—')}</b></div>
-      <div><span>Versão</span><b>v3.2.0</b></div>
+      <div><span>Versão</span><b>v3.2.1</b></div>
     </div>
     <label class="field" style="margin-top:4px"><span class="lbl">Bloqueio automático por inatividade</span><select class="inp" id="autolockSel"><option value="0" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===0?'selected':''}>Desativado</option><option value="2" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===2?'selected':''}>2 minutos</option><option value="5" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===5?'selected':''}>5 minutos</option><option value="15" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===15?'selected':''}>15 minutos</option></select></label>
     <div class="cfg-actions">
-      <button type="button" class="btn" data-act="lockPin">${APIcons.svg('shield','sm')}Bloquear com PIN</button>
-      <button type="button" class="btn dan" data-act="logout">${APIcons.svg('logout','sm')}Sair da conta</button>
+      <button type="button" class="btn" data-act="lockPin">${APIcons.svg('shield','sm')}Bloquear</button>
+      <button type="button" class="btn dan" data-act="logout">${APIcons.svg('logout','sm')}Sair</button>
     </div>
   </div>`;
 }
