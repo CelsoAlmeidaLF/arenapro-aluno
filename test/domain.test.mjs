@@ -54,6 +54,6 @@ test('Arquitetura Hexagonal: index.html sem style/script inline e camadas presen
   const inlineScripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m => !/\bsrc\s*=/.test(m[1]) && m[2].trim());
   assert.equal(inlineScripts.length, 0);
   assert.ok(html.includes('src/ui/styles/design-system.css'));
-  assert.ok(html.includes('src/infrastructure/DataLayerAdapter.js'));
-  assert.ok(html.includes('src/ui/AppShell.js'));
+  assert.ok(html.includes('src/Program.js'));
+  assert.ok(html.includes('type="module"'));
 });
