@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "environment": "test",
+  "firebase": {
+    "apiKey": "AIzaSyAqcE4USK99b9npmt5lhE6bHesljk217eg",
+    "authDomain": "arenapro-test-stk.firebaseapp.com",
+    "projectId": "arenapro-test-stk",
+    "storageBucket": "arenapro-test-stk.firebasestorage.app",
+    "messagingSenderId": "427034554265",
+    "appId": "1:427034554265:web:a6f16c93b0dc11063b2d08"
+  }
+}
