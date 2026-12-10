@@ -1,8 +1,6 @@
 /**
- * ArenaPro AuthGate — Autenticação Usuário/Senha + Desbloqueio Local por PIN (AES-256-GCM)
- * Fluxo:
- *   1º acesso: Usuário + Senha + Criar PIN (6 dígitos) -> cifra credenciais localmente -> acessa BD
- *   Próximos acessos: PIN (6 dígitos) -> descriptografa cofre local -> recupera {user, pass} -> acessa BD
+ * ArenaPro AuthGate — Login Usuário/Senha + Tela de PIN Dedicada (sem teclado do celular)
+ * + Cofre Local AES-256-GCM
  */
 (function (global) {
   'use strict';
@@ -10,18 +8,21 @@
   var EYE_OPEN = '<svg class="i sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
   var EYE_OFF = '<svg class="i sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>';
   var LOCK_IC = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  var BACK_IC = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6"/><path d="m18 9-6 6"/></svg>';
 
   var sessionCreds = null;
+  var draftLogin = null;
   var optsRef = null;
+  var keyHandler = null;
 
   function ensureStyles() {
     if (document.getElementById('apAuthGateCss')) return;
     var s = document.createElement('style');
     s.id = 'apAuthGateCss';
     s.textContent = [
-      '.ap-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg,#0E1210) 92%,transparent);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);overflow-y:auto}',
+      '.ap-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg,#0E1210) 94%,transparent);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);overflow-y:auto}',
       '.ap-gate[hidden]{display:none}',
-      '.ap-gate-card{width:100%;max-width:400px;background:var(--surface,#171D1A);border:1px solid var(--border,#2C3733);border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px}',
+      '.ap-gate-card{width:100%;max-width:380px;background:var(--surface,#171D1A);border:1px solid var(--border,#2C3733);border-radius:22px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px}',
       '.ap-gate-head{display:flex;align-items:center;gap:12px}',
       '.ap-gate-ic{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--brand,#0F6B3B) 18%,transparent);color:var(--brand,#6FCF97);display:grid;place-items:center;flex:none}',
       '.ap-gate-head h2{margin:0;font-size:18px;font-weight:700;color:var(--text)}',
@@ -29,12 +30,22 @@
       '.ap-pw-wrap{position:relative;display:flex;align-items:center}',
       '.ap-pw-wrap input{width:100%;padding-right:44px}',
       '.ap-pw-eye{position:absolute;right:6px;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--text-2);display:grid;place-items:center;cursor:pointer}',
-      '.ap-pw-eye:hover{color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}',
-      '.ap-gate-err{color:#E08585;font-size:12.5px;min-height:16px}',
+      '.ap-gate-err{color:#E08585;font-size:12.5px;min-height:18px;text-align:center}',
       '.ap-gate-hint{font-size:12px;color:var(--text-2);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;line-height:1.45}',
-      '.ap-gate-link{background:none;border:0;color:var(--brand);font:600 13px/1 inherit;cursor:pointer;padding:6px 0;text-align:center}'
+      '.ap-gate-link{background:none;border:0;color:var(--brand);font:600 13px/1 inherit;cursor:pointer;padding:6px 0;text-align:center}',
+      '.ap-pin-dots{display:flex;justify-content:center;gap:14px;padding:10px 0 6px}',
+      '.ap-pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border);background:transparent;transition:transform .12s,background .12s,border-color .12s}',
+      '.ap-pin-dot.on{background:var(--brand);border-color:var(--brand);transform:scale(1.15)}',
+      '.ap-pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto;width:100%}',
+      '.ap-pin-key{height:60px;border-radius:16px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:600 22px/1 var(--mono,monospace);display:grid;place-items:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .12s}',
+      '.ap-pin-key:active{transform:scale(.94);background:color-mix(in srgb,var(--brand) 18%,var(--bg))}',
+      '.ap-pin-key.fn{background:transparent;border-color:transparent;color:var(--text-2)}'
     ].join('');
     document.head.appendChild(s);
+  }
+
+  function clearKeyHandler() {
+    if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; }
   }
 
   function pwField(id, label, placeholder, extraAttrs) {
@@ -46,8 +57,59 @@
       '</div></label>';
   }
 
+  function renderPinPad(el, cfg) {
+    var digits = '';
+    el.innerHTML =
+      '<div class="ap-gate-card">' +
+        '<div class="ap-gate-head"><span class="ap-gate-ic">' + LOCK_IC + '</span><div><h2>' + cfg.title + '</h2><p>' + cfg.sub + '</p></div></div>' +
+        '<div class="ap-pin-dots">' + [0,1,2,3,4,5].map(function () { return '<span class="ap-pin-dot"></span>'; }).join('') + '</div>' +
+        '<div class="ap-gate-err" id="apGateErr"></div>' +
+        '<div class="ap-pin-pad">' +
+          ['1','2','3','4','5','6','7','8','9'].map(function (d) { return '<button type="button" class="ap-pin-key" data-digit="' + d + '">' + d + '</button>'; }).join('') +
+          '<span></span>' +
+          '<button type="button" class="ap-pin-key" data-digit="0">0</button>' +
+          '<button type="button" class="ap-pin-key fn" id="apPinBack" aria-label="Apagar">' + BACK_IC + '</button>' +
+        '</div>' +
+        (cfg.linkText ? '<button type="button" class="ap-gate-link" id="apPinLink">' + cfg.linkText + '</button>' : '') +
+      '</div>';
+
+    var dots = el.querySelectorAll('.ap-pin-dot');
+    var err = document.getElementById('apGateErr');
+    function syncDots() { dots.forEach(function (d, i) { d.classList.toggle('on', i < digits.length); }); }
+
+    async function pushDigit(d) {
+      if (digits.length >= 6) return;
+      err.textContent = '';
+      digits += d;
+      syncDots();
+      if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+      if (digits.length === 6) {
+        var code = digits;
+        try { await cfg.onComplete(code); } catch (e) {
+          digits = ''; syncDots();
+          err.textContent = e.message || 'PIN incorreto.';
+          if (navigator.vibrate) try { navigator.vibrate([40, 40, 40]); } catch (x) {}
+        }
+      }
+    }
+    function popDigit() { if (!digits.length) return; digits = digits.slice(0, -1); syncDots(); }
+
+    el.querySelectorAll('[data-digit]').forEach(function (b) { b.onclick = function () { pushDigit(b.dataset.digit); }; });
+    document.getElementById('apPinBack').onclick = popDigit;
+    if (cfg.onLink && document.getElementById('apPinLink')) document.getElementById('apPinLink').onclick = cfg.onLink;
+
+    clearKeyHandler();
+    keyHandler = function (ev) {
+      if (el.hidden) return;
+      if (/^\d$/.test(ev.key)) { ev.preventDefault(); pushDigit(ev.key); }
+      else if (ev.key === 'Backspace') { ev.preventDefault(); popDigit(); }
+    };
+    document.addEventListener('keydown', keyHandler);
+  }
+
   function mount(mode) {
     ensureStyles();
+    clearKeyHandler();
     var el = document.getElementById('apAuthGate');
     if (!el) {
       el = document.createElement('div');
@@ -62,100 +124,71 @@
     var demoHint = (optsRef && optsRef.demoHint) || '';
 
     if (mode === 'pin') {
-      el.innerHTML =
-        '<form class="ap-gate-card" id="apPinForm" autocomplete="off">' +
-          '<div class="ap-gate-head"><span class="ap-gate-ic">' + LOCK_IC + '</span><div><h2>Desbloquear ' + title + '</h2><p>Digite seu PIN de 6 dígitos para descriptografar o cofre local.</p></div></div>' +
-          pwField('apPinInput', 'PIN de acesso (6 dígitos)', '••••••', 'inputmode="numeric" maxlength="6" pattern="\\d{6}" autocomplete="one-time-code"') +
-          '<div class="ap-gate-err" id="apGateErr"></div>' +
-          '<button type="submit" class="btn pri btn-block">Desbloquear e acessar BD</button>' +
-          '<button type="button" class="ap-gate-link" id="apResetPin">Usar usuário e senha (redefinir PIN)</button>' +
-        '</form>';
-      var pinInput = document.getElementById('apPinInput');
-      if (pinInput) pinInput.focus();
-      document.getElementById('apResetPin').onclick = function () {
-        global.APVault.clearVault();
-        mount('login');
-      };
-      document.getElementById('apPinForm').onsubmit = async function (ev) {
-        ev.preventDefault();
-        var err = document.getElementById('apGateErr');
-        err.textContent = '';
-        var pin = document.getElementById('apPinInput').value.trim();
-        try {
+      renderPinPad(el, {
+        title: 'PIN — ' + title,
+        sub: 'Toque nos números para descriptografar o cofre local.',
+        linkText: 'Usar usuário e senha (redefinir PIN)',
+        onLink: function () { global.APVault.clearVault(); mount('login'); },
+        onComplete: async function (pin) {
           var creds = await global.APVault.open(pin);
+          clearKeyHandler();
           sessionCreds = creds;
           el.hidden = true;
           if (optsRef && optsRef.onUnlock) optsRef.onUnlock(creds);
-        } catch (e) {
-          err.textContent = e.message || 'PIN incorreto.';
         }
-      };
+      });
+    } else if (mode === 'create-pin') {
+      renderPinPad(el, {
+        title: 'Criar PIN Local',
+        sub: 'Escolha 6 dígitos para proteger suas credenciais neste aparelho.',
+        linkText: 'Voltar ao login',
+        onLink: function () { mount('login'); },
+        onComplete: async function (pin) {
+          var creds = { user: draftLogin.user, pass: draftLogin.pass, at: new Date().toISOString() };
+          await global.APVault.seal(pin, creds);
+          draftLogin = null;
+          clearKeyHandler();
+          sessionCreds = creds;
+          el.hidden = true;
+          if (optsRef && optsRef.onUnlock) optsRef.onUnlock(creds);
+        }
+      });
     } else {
       el.innerHTML =
         '<form class="ap-gate-card" id="apLoginForm" autocomplete="off">' +
-          '<div class="ap-gate-head"><span class="ap-gate-ic">' + LOCK_IC + '</span><div><h2>Entrar no ' + title + '</h2><p>Autentique-se e defina um PIN local (AES-256-GCM).</p></div></div>' +
+          '<div class="ap-gate-head"><span class="ap-gate-ic">' + LOCK_IC + '</span><div><h2>Entrar no ' + title + '</h2><p>Autentique-se para configurar seu PIN local.</p></div></div>' +
           '<label class="field" style="display:flex;flex-direction:column;gap:6px"><span class="lbl">Usuário / Matrícula</span><input class="inp" id="apUserInput" type="text" placeholder="AP-1042" autocomplete="username" required></label>' +
           pwField('apPassInput', 'Senha', 'Sua senha', 'autocomplete="current-password"') +
-          pwField('apNewPinInput', 'Criar PIN local (6 dígitos)', 'Ex: 123456', 'inputmode="numeric" maxlength="6" pattern="\\d{6}"') +
           (demoHint ? '<div class="ap-gate-hint">' + demoHint + '</div>' : '') +
           '<div class="ap-gate-err" id="apGateErr"></div>' +
-          '<button type="submit" class="btn pri btn-block">Autenticar e criar cofre local</button>' +
+          '<button type="submit" class="btn pri btn-block">Continuar para criar PIN</button>' +
         '</form>';
+      el.querySelectorAll('[data-eye]').forEach(function (btn) {
+        btn.onclick = function () {
+          var inp = document.getElementById(btn.dataset.eye);
+          if (!inp) return;
+          var show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          btn.innerHTML = show ? EYE_OFF : EYE_OPEN;
+        };
+      });
       document.getElementById('apLoginForm').onsubmit = async function (ev) {
         ev.preventDefault();
         var err = document.getElementById('apGateErr');
         err.textContent = '';
         var user = document.getElementById('apUserInput').value.trim();
         var pass = document.getElementById('apPassInput').value;
-        var pin = document.getElementById('apNewPinInput').value.trim();
         if (!user || pass.length < 4) { err.textContent = 'Informe usuário e senha (mín. 4 caracteres).'; return; }
-        if (!/^\d{6}$/.test(pin)) { err.textContent = 'O PIN deve conter exatamente 6 números.'; return; }
-        try {
-          if (optsRef && optsRef.validate) {
-            var ok = await optsRef.validate(user, pass);
-            if (!ok) { err.textContent = 'Usuário ou senha inválidos.'; return; }
-          }
-          var creds = { user: user, pass: pass, at: new Date().toISOString() };
-          await global.APVault.seal(pin, creds);
-          sessionCreds = creds;
-          el.hidden = true;
-          if (optsRef && optsRef.onUnlock) optsRef.onUnlock(creds);
-        } catch (e) {
-          err.textContent = e.message || 'Falha ao criar cofre local.';
-        }
+        draftLogin = { user: user, pass: pass };
+        mount('create-pin');
       };
     }
-
-    el.querySelectorAll('[data-eye]').forEach(function (btn) {
-      btn.onclick = function () {
-        var inp = document.getElementById(btn.dataset.eye);
-        if (!inp) return;
-        var show = inp.type === 'password';
-        inp.type = show ? 'text' : 'password';
-        btn.innerHTML = show ? EYE_OFF : EYE_OPEN;
-      };
-    });
   }
 
-  function requireAuth(opts) {
-    optsRef = opts || {};
-    mount(global.APVault.hasVault() ? 'pin' : 'login');
-  }
-
-  function lockNow() {
-    sessionCreds = null;
-    mount(global.APVault.hasVault() ? 'pin' : 'login');
-  }
-
-  function logout() {
-    sessionCreds = null;
-    global.APVault.clearVault();
-    mount('login');
-  }
-
-  function currentUser() {
-    return sessionCreds ? sessionCreds.user : null;
-  }
+  function requireAuth(opts) { optsRef = opts || {}; mount(global.APVault.hasVault() ? 'pin' : 'login'); }
+  function lockNow() { sessionCreds = null; mount(global.APVault.hasVault() ? 'pin' : 'login'); }
+  function logout() { sessionCreds = null; global.APVault.clearVault(); mount('login'); }
+  function currentUser() { return sessionCreds ? sessionCreds.user : null; }
 
   global.APAuthGate = { requireAuth: requireAuth, lockNow: lockNow, logout: logout, currentUser: currentUser };
 })(window);

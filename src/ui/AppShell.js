@@ -158,7 +158,7 @@ function rConfig(){
       <div><span>Matrícula</span><b>${esc(a.id)}</b></div>
       <div><span>Turma</span><b>${esc(t?.nome||'—')}</b></div>
       <div><span>Responsável</span><b>${esc(a.resp||'—')}</b></div>
-      <div><span>Versão</span><b>v2.4.0</b></div>
+      <div><span>Versão</span><b>v2.4.1</b></div>
     </div>
     <div class="cfg-actions">
       <button type="button" class="btn" data-act="lockPin">${APIcons.svg('shield','sm')}Bloquear com PIN</button>
