@@ -158,9 +158,10 @@ function rConfig(){
       <div><span>Matrícula</span><b>${esc(a.id)}</b></div>
       <div><span>Turma</span><b>${esc(t?.nome||'—')}</b></div>
       <div><span>Responsável</span><b>${esc(a.resp||'—')}</b></div>
-      <div><span>Versão</span><b>v2.3.1</b></div>
+      <div><span>Versão</span><b>v2.4.0</b></div>
     </div>
     <div class="cfg-actions">
+      <button type="button" class="btn" data-act="lockPin">${APIcons.svg('shield','sm')}Bloquear com PIN</button>
       <button type="button" class="btn dan" data-act="logout">${APIcons.svg('logout','sm')}Sair da conta</button>
     </div>
   </div>`;
@@ -199,7 +200,8 @@ document.addEventListener('click',e=>{
   const cBtn=e.target.closest('[data-club]');if(cBtn){APTheme.setClub(cBtn.dataset.club);rConfig();toast('Tema do clube atualizado');return}
   const t=e.target.closest('[data-act],[data-pagar],[data-comp],[data-rec],[data-close]');if(!t)return;const d=t.dataset;
   if(d.act==='vertodos'){verTodos=!verTodos;rFin()}
-  if(d.act==='logout'){me=null;store.set('arenapro_aluno_id',null);closeSheet();render();toast('Sessão encerrada')}
+  if(d.act==='lockPin'){window.APAuthGate?.lockNow();return}
+  if(d.act==='logout'){me=null;store.set('arenapro_aluno_id',null);window.APVault?.clearVault();closeSheet();render();window.APAuthGate?.logout();toast('Sessão encerrada')}
   if(d.act==='clearCache'){try{localStorage.removeItem('arenapro_aluno_cache');toast('Cache limpo. Recarregando…');setTimeout(()=>location.reload(),600)}catch(err){}}
   if(d.act==='just'){const n=proximo(),tt=T();openSheet(`<h3>Avisar falta</h3><p class="sub">${esc(tt.nome)} · ${br(n)} às ${tt.ini}</p>
     <form id="fjust" style="margin-top:var(--s-5)"><label class="field"><span class="lbl">Motivo</span><select class="inp" name="motivo"><option>Doença</option><option>Viagem</option><option>Compromisso escolar</option><option>Consulta médica</option><option>Outro</option></select></label>
@@ -237,5 +239,18 @@ addEventListener('hashchange',route);
 setInterval(drawQR,1000);
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 render();route();
-sync.start({cols:COLS,writable:['just','comp'],onStatus:setConn,onData(col,val,fresh){st[col]=val;if(fresh)got.add(col);store.set('arenapro_aluno_cache',st);later()}});
+let dbStarted=false;
+window.APAuthGate.requireAuth({
+  title:'ArenaPro Aluno',
+  demoHint:'Teste: <b>AP-1042</b> · Senha: <b>Arena@2026</b> · Defina um PIN de 6 dígitos.',
+  onUnlock(creds){
+    if(!me&&creds&&/^AP-?\d+$/i.test(creds.user)){
+      me=creds.user.toUpperCase().replace(/^AP(\d)/,'AP-$1');
+      store.set('arenapro_aluno_id',me);
+    }
+    if(dbStarted){render();return}
+    dbStarted=true;
+    sync.start({cols:COLS,writable:['just','comp'],onStatus:setConn,onData(col,val,fresh){st[col]=val;if(fresh)got.add(col);store.set('arenapro_aluno_cache',st);later()}});
+  }
+});
 }
