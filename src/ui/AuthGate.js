@@ -14,6 +14,34 @@
   var draftLogin = null;
   var optsRef = null;
   var keyHandler = null;
+  var SESS_KEY = 'arenapro_aluno_session';
+
+  function saveSession(creds) {
+    sessionCreds = creds;
+    try {
+      sessionStorage.setItem(SESS_KEY, JSON.stringify({ creds: creds, lastActivity: Date.now() }));
+    } catch (e) {}
+    resetIdleTimer();
+  }
+  function clearSession() {
+    sessionCreds = null;
+    clearTimeout(idleTimer);
+    try { sessionStorage.removeItem(SESS_KEY); } catch (e) {}
+  }
+  function loadSession() {
+    try {
+      var raw = sessionStorage.getItem(SESS_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || !data.creds) return null;
+      var m = getAutoLockMinutes();
+      if (m > 0 && data.lastActivity && (Date.now() - data.lastActivity) > m * 60000) {
+        clearSession();
+        return null;
+      }
+      return data.creds;
+    } catch (e) { return null; }
+  }
 
   function ensureStyles() {
     if (document.getElementById('apAuthGateCss')) return;
@@ -132,7 +160,7 @@
         onComplete: async function (pin) {
           var creds = await global.APVault.open(pin);
           clearKeyHandler();
-          sessionCreds = creds;
+          saveSession(creds);
           el.hidden = true;
           if (optsRef && optsRef.onUnlock) optsRef.onUnlock(creds);
         }
@@ -148,7 +176,7 @@
           await global.APVault.seal(pin, creds);
           draftLogin = null;
           clearKeyHandler();
-          sessionCreds = creds;
+          saveSession(creds);
           el.hidden = true;
           if (optsRef && optsRef.onUnlock) optsRef.onUnlock(creds);
         }
@@ -185,25 +213,44 @@
     }
   }
 
-  function requireAuth(opts) { optsRef = opts || {}; mount(global.APVault.hasVault() ? 'pin' : 'login'); }
-  function lockNow() { sessionCreds = null; mount(global.APVault.hasVault() ? 'pin' : 'login'); }
-  function logout() { sessionCreds = null; global.APVault.clearVault(); mount('login'); }
+  function requireAuth(opts) {
+    optsRef = opts || {};
+    var restored = global.APVault.hasVault() ? loadSession() : null;
+    if (restored) {
+      saveSession(restored);
+      var el = document.getElementById('apAuthGate');
+      if (el) el.hidden = true;
+      if (optsRef && optsRef.onUnlock) optsRef.onUnlock(restored);
+      return;
+    }
+    mount(global.APVault.hasVault() ? 'pin' : 'login');
+  }
+  function lockNow() { clearSession(); mount(global.APVault.hasVault() ? 'pin' : 'login'); }
+  function logout() { clearSession(); global.APVault.clearVault(); mount('login'); }
   function currentUser() { return sessionCreds ? sessionCreds.user : null; }
 
   var LOCK_KEY = 'arenapro_aluno_autolock_min';
   var idleTimer = null;
+  var lastTouchAt = 0;
   function getAutoLockMinutes() { try { return Number(localStorage.getItem(LOCK_KEY) || 0); } catch (e) { return 0; } }
   function resetIdleTimer() {
     clearTimeout(idleTimer);
     var m = getAutoLockMinutes();
-    if (m > 0 && sessionCreds) idleTimer = setTimeout(function () { lockNow(); }, m * 60000);
+    if (sessionCreds) {
+      var now = Date.now();
+      if (now - lastTouchAt > 5000) {
+        lastTouchAt = now;
+        try { sessionStorage.setItem(SESS_KEY, JSON.stringify({ creds: sessionCreds, lastActivity: now })); } catch (e) {}
+      }
+      if (m > 0) idleTimer = setTimeout(function () { lockNow(); }, m * 60000);
+    }
   }
   function setAutoLockMinutes(m) {
     try { localStorage.setItem(LOCK_KEY, String(Number(m) || 0)); } catch (e) {}
     resetIdleTimer();
   }
-  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
-    document.addEventListener(ev, resetIdleTimer, { passive: true });
+  ['pointerdown', 'keydown', 'touchstart', 'touchmove', 'scroll', 'click', 'input'].forEach(function (ev) {
+    document.addEventListener(ev, resetIdleTimer, { passive: true, capture: true });
   });
 
   global.APAuthGate = { requireAuth: requireAuth, lockNow: lockNow, logout: logout, currentUser: currentUser, getAutoLockMinutes: getAutoLockMinutes, setAutoLockMinutes: setAutoLockMinutes };
