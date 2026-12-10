@@ -154,12 +154,20 @@ function rConfig(){
     </div>
   </div>
   <div class="cfg-card">
+    <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('download','sm')}</span>Aplicativo no Celular</div>
+    <p class="cfg-sub">${window.APPwa?.isStandalone?.() ? 'Aplicativo instalado em modo tela cheia.' : 'Instale na tela inicial ou atualize para a versão mais recente.'}</p>
+    <div class="cfg-actions">
+      <button type="button" class="btn pri" data-act="pwaInstall">${APIcons.svg('download','sm')}${window.APPwa?.isStandalone?.() ? 'Instalado' : 'Instalar no celular'}</button>
+      <button type="button" class="btn" data-act="pwaUpdate">${APIcons.svg('refresh','sm')}Atualizar aplicativo</button>
+    </div>
+  </div>
+  <div class="cfg-card">
     <div class="cfg-head"><span class="cfg-ic">${APIcons.svg('user','sm')}</span>Conta do Atleta</div>
     <div class="cfg-meta">
       <div><span>Matrícula</span><b>${esc(a.id)}</b></div>
       <div><span>Turma</span><b>${esc(t?.nome||'—')}</b></div>
       <div><span>Responsável</span><b>${esc(a.resp||'—')}</b></div>
-      <div><span>Versão</span><b>v3.0.2</b></div>
+      <div><span>Versão</span><b>v3.2.0</b></div>
     </div>
     <label class="field" style="margin-top:4px"><span class="lbl">Bloqueio automático por inatividade</span><select class="inp" id="autolockSel"><option value="0" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===0?'selected':''}>Desativado</option><option value="2" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===2?'selected':''}>2 minutos</option><option value="5" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===5?'selected':''}>5 minutos</option><option value="15" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===15?'selected':''}>15 minutos</option></select></label>
     <div class="cfg-actions">
@@ -210,6 +218,8 @@ document.addEventListener('click',e=>{
   if(d.act==='lockPin'){window.APAuthGate?.lockNow();return}
   if(d.act==='logout'){me=null;store.set('arenapro_aluno_id',null);window.APVault?.clearVault();closeSheet();render();window.APAuthGate?.logout();toast('Sessão encerrada')}
   if(d.act==='clearCache'){try{localStorage.removeItem('arenapro_aluno_cache');toast('Cache limpo. Recarregando…');setTimeout(()=>location.reload(),600)}catch(err){}}
+  if(d.act==='pwaInstall'){window.APPwa?.install().then(r=>toast(r.msg))}
+  if(d.act==='pwaUpdate'){toast('Atualizando aplicativo…');setTimeout(()=>window.APPwa?.forceUpdate(),300)}
   if(d.act==='just'){const n=proximo(),tt=T();openSheet(`<h3>Avisar falta</h3><p class="sub">${esc(tt.nome)} · ${br(n)} às ${tt.ini}</p>
     <form id="fjust" style="margin-top:var(--s-5)"><label class="field"><span class="lbl">Motivo</span><select class="inp" name="motivo"><option>Doença</option><option>Viagem</option><option>Compromisso escolar</option><option>Consulta médica</option><option>Outro</option></select></label>
     <label class="field"><span class="lbl">Observação (opcional)</span><textarea class="inp" name="obs" rows="3" maxlength="200"></textarea></label>
