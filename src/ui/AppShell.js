@@ -237,7 +237,7 @@ $('#fclose').addEventListener('click',()=>{$('#full').classList.remove('on');try
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('#full').classList.remove('on')}});
 addEventListener('hashchange',route);
 setInterval(drawQR,1000);
-try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.top===window){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}}catch(e){}
 render();route();
 let dbStarted=false;
 window.APAuthGate.requireAuth({
