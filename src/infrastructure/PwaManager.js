@@ -45,8 +45,9 @@
       }
       if ('serviceWorker' in navigator) {
         var regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(function (r) { return r.update().catch(function () {}); }));
+        await Promise.all(regs.map(function (r) { return r.unregister().catch(function () {}); }));
       }
+      try { await fetch(global.location.pathname, { cache: 'reload' }); } catch (x) {}
     } catch (e) {}
     global.location.reload();
   }
