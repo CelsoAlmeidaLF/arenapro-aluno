@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#0B1A13" media="(prefers-color-scheme: dark)">
 <title>ArenaPro Aluno</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png?v=3.0.1">
+<link rel="apple-touch-icon" href="icon-192.png?v=3.0.1">
 <meta name="claude:search" content="App do aluno de uma escolinha de futebol conectado à gestão: carteirinha digital do atleta com QR Code dinâmico para presença, próximo treino com aviso de falta, agenda, frequência, mensalidades com envio de comprovante e mural de avisos. Visual da família Fit nas cores de campo de futebol: gramado verde, creme, carvão e amarelo de destaque, claro ou escuro.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
 
 <div class="page" id="app" hidden>
   <header class="top">
-    <div class="brand"><div class="crest"><svg class="i" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div><div><h1>ArenaPro</h1><p id="who"></p></div></div>
+    <div class="brand"><div class="crest" style="padding:0;overflow:hidden;background:transparent"><img src="icon-192.png?v=3.0.1" alt="ArenaPro Aluno" style="width:100%;height:100%;object-fit:cover;display:block"></div><div><h1>ArenaPro</h1><p id="who"></p></div></div>
     <div class="actions">
       <button class="icon-btn" id="btema" aria-label="Alternar tema claro/escuro"><svg class="i moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="i sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
       <button class="icon-btn" id="bell" aria-label="Avisos"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></button>
@@ -53,7 +53,7 @@
 
 <section class="login" id="login" hidden>
   <div class="intro">
-    <div class="crest" style="width:52px;height:52px;border-radius:var(--r-md)"><svg class="i" viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    <div class="crest" style="width:64px;height:64px;border-radius:var(--r-md);padding:0;overflow:hidden;background:transparent"><img src="icon-192.png?v=3.0.1" alt="ArenaPro Aluno" style="width:100%;height:100%;object-fit:cover;display:block"></div>
     <h1>Portal do Atleta</h1>
     <p class="mu">Entre com o código da carteirinha e a data de nascimento.</p>
     <p class="conn" id="lconn"><b></b><span>Conectando à escolinha…</span></p>
@@ -87,15 +87,15 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="src/domain/PixBrCode.js?v=3.0.0"></script>
-<script src="src/domain/EvaluationPolicy.js?v=3.0.0"></script>
-<script src="src/ui/Icons.js?v=3.0.0"></script>
-<script src="src/ui/ThemeSwitcher.js?v=3.0.0"></script>
-<script src="src/infrastructure/CryptoVault.js?v=3.0.0"></script>
-<script src="src/ui/AuthGate.js?v=3.0.0"></script>
-<script src="src/infrastructure/QrVendorAdapter.js?v=3.0.0"></script>
-<script src="config.js?v=3.0.0"></script>
-<script src="src/infrastructure/DataLayerAdapter.js?v=3.0.0"></script>
-<script src="src/ui/AppShell.js?v=3.0.0"></script>
+<script src="src/domain/PixBrCode.js?v=3.0.1"></script>
+<script src="src/domain/EvaluationPolicy.js?v=3.0.1"></script>
+<script src="src/ui/Icons.js?v=3.0.1"></script>
+<script src="src/ui/ThemeSwitcher.js?v=3.0.1"></script>
+<script src="src/infrastructure/CryptoVault.js?v=3.0.1"></script>
+<script src="src/ui/AuthGate.js?v=3.0.1"></script>
+<script src="src/infrastructure/QrVendorAdapter.js?v=3.0.1"></script>
+<script src="config.js?v=3.0.1"></script>
+<script src="src/infrastructure/DataLayerAdapter.js?v=3.0.1"></script>
+<script src="src/ui/AppShell.js?v=3.0.1"></script>
 </body>
 </html>
