@@ -1,11 +1,13 @@
 {
-  "name": "ArenaPro Aluno (HOM)",
-  "short_name": "ArenaPro Aluno",
-  "start_url": "./",
+  "name": "ArenaPro Aluno",
+  "short_name": "Aluno",
+  "description": "Carteirinha digital, presença, agenda e financeiro do atleta",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#0E1210",
+  "orientation": "portrait",
+  "background_color": "#F6F1E4",
   "theme_color": "#0F6B3B",
   "icons": [
     {
