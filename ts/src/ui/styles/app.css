@@ -154,4 +154,4 @@ svg.i{stroke-width:2 !important;stroke-linecap:round;stroke-linejoin:round;fill:
 .cfg-meta span{display:block;font-size:11px;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
 .cfg-meta b{display:block;font-size:13.5px;font-family:var(--mono);margin-top:2px}
 .cfg-actions{display:flex;flex-wrap:wrap;gap:8px}
-.cfg-actions .btn{flex:1 1 140px;justify-content:center}
+.cfg-actions .btn{flex:1 1 120px;min-width:0;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px 12px}
