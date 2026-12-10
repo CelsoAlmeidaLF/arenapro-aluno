@@ -7,7 +7,7 @@ import { UnlockSessionUseCase } from './application/use-cases/UnlockSessionUseCa
 import { GeneratePixChargeUseCase } from './application/use-cases/GeneratePixChargeUseCase.js';
 import { EvaluateAthleteUseCase } from './application/use-cases/EvaluateAthleteUseCase.js';
 
-const VERSION = '3.3.0';
+const VERSION = '3.3.1';
 const PIPELINE = [
   'src/infrastructure/PwaManager.js',
   'src/domain/PixBrCode.js',
