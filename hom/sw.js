@@ -1,5 +1,5 @@
-// Service worker v3.4.10 — invalidação de cache garantida
-const CACHE = 'arenapro-aluno-v36';
+// Service worker v3.4.11 — invalidação de cache garantida
+const CACHE = 'arenapro-aluno-v37';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
