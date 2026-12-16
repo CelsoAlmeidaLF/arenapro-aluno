@@ -71,7 +71,7 @@ function rInicio(){
   if(c0)html+=`<a class="card" href="#financeiro" style="text-decoration:none;color:inherit;display:block"><div class="card-h"><h3>Mensalidade</h3>${pillCob(c0)}</div><div class="split"><div class="grow"><div class="amount">${brl(c0.valor)}</div><div class="place truncate">Vence ${br(c0.venc)}${ab.length>1?` · +${ab.length-1} em aberto`:''}</div></div>${APIcons.svg('chevronRight')}</div></a>`;
   const ag=agenda().slice(0,3);
   if(a.eval&&window.APEval){const med=APEval.medicalStatus(a.atestadoVal);html+=`<div class="card"><div class="card-h"><h3>Evolução Técnica</h3><span class="pill sP">Média ${APEval.average(a.eval)}/10</span></div>${APEval.radarSvg(a.eval,200)}<p class="xs mu" style="text-align:center;margin-top:6px">Atestado médico: <b>${med.label}</b>${a.atestadoVal?' · até '+br(a.atestadoVal):''}</p></div>`}
-  if(a.plano||a.convenio||a.condicaoMedica||a.assinatura){html+=`<div class="card"><div class="card-h"><h3>Matrícula, Saúde e Contrato</h3>${a.assinatura?'<span class="pill sP">Assinado</span>':''}</div>${a.plano?`<p class="sm"><b>Plano:</b> ${esc(a.plano)}</p>`:''}${a.convenio?`<p class="sm"><b>Convênio:</b> ${esc(a.convenio)}</p>`:''}${a.condicaoMedica?`<p class="sm"><b>Alerta Médico:</b> <span class="pill sF">${esc(a.condicaoMedica)}</span></p>`:''}${a.assinatura?`<img src="${a.assinatura}" alt="Assinatura" style="max-width:200px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:#fff">`:''}</div>`}
+  if(a.plano||a.convenio||a.condicaoMedica){html+=`<div class="card"><div class="card-h"><h3>Matrícula, Saúde e Contrato</h3><button type="button" class="btn" style="padding:4px 10px;font-size:12px" onclick="window.print()">PDF / GOV.BR</button></div>${a.plano?`<p class="sm"><b>Plano:</b> ${esc(a.plano)}</p>`:''}${a.convenio?`<p class="sm"><b>Convênio:</b> ${esc(a.convenio)}</p>`:''}${a.condicaoMedica?`<p class="sm"><b>Alerta Médico:</b> <span class="pill sF">${esc(a.condicaoMedica)}</span></p>`:''}</div>`}
   html+=`<div class="card"><div class="card-h"><h3>Agenda</h3></div>${ag.length?ag.map(x=>{const d=pd(x.d);return `<div class="ag"><div class="date" style="--c:${x.c}"><b>${pad(d.getDate())}</b><span>${MS[d.getMonth()]}</span></div><div class="grow"><div class="strong truncate">${esc(x.t)}</div><div class="sm mu truncate">${esc(x.s)}</div></div></div>`}).join(''):'<p class="empty">Sem eventos nas próximas semanas.</p>'}</div>`;
   $('#inicio').innerHTML=html;
 }
@@ -168,7 +168,7 @@ function rConfig(){
       <div><span>Matrícula</span><b>${esc(a.id)}</b></div>
       <div><span>Turma</span><b>${esc(t?.nome||'—')}</b></div>
       <div><span>Responsável</span><b>${esc(a.resp||'—')}</b></div>
-      <div><span>Versão</span><b>v3.4.2</b></div>
+      <div><span>Versão</span><b>v3.4.3</b></div>
     </div>
     <p class="cfg-sub" style="margin-top:4px">Biometria: <b>${window.APSecurity2FA?.isBiometricEnabled()?'Ativa':'Desativada'}</b></p>
     <label class="field" style="margin-top:4px"><span class="lbl">Bloqueio automático por inatividade</span><select class="inp" id="autolockSel"><option value="0" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===0?'selected':''}>Desativado</option><option value="2" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===2?'selected':''}>2 minutos</option><option value="5" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===5?'selected':''}>5 minutos</option><option value="15" ${(window.APAuthGate?.getAutoLockMinutes?.()||0)===15?'selected':''}>15 minutos</option></select></label>
