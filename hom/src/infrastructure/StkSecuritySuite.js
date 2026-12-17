@@ -191,6 +191,7 @@
 
   /* ---------- WebAuthn Biometria (Todos os 5 apps) ---------- */
   async function registerBiometric(appName, userLabel, storageKey) {
+    if (!(global.APDevice && global.APDevice.isPhone && global.APDevice.isPhone())) throw new Error('A biometria só funciona no celular.');
     if (!global.PublicKeyCredential || !navigator.credentials) throw new Error('Biometria indisponível neste aparelho.');
     var avail = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
     if (!avail) throw new Error('Biometria não configurada neste aparelho.');
@@ -211,6 +212,7 @@
   }
 
   async function verifyBiometric(storageKey) {
+    if (!(global.APDevice && global.APDevice.isPhone && global.APDevice.isPhone())) throw new Error('A biometria só funciona no celular.');
     var raw = localStorage.getItem(storageKey || 'stk_bio_v1');
     if (!raw) throw new Error('Biometria não ativada.');
     var b = JSON.parse(raw);

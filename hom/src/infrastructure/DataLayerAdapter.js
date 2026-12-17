@@ -61,11 +61,11 @@ const AP=(()=>{
       {id:'c2',nome:'Liga Paulistana de Base',turma:'t13',local:'Centro Esportivo Ibirapuera',ini:'2027-02-06',fim:'2027-05-29',jogos:[]}];
     const avisos=[{id:uid(),titulo:'Festival de fim de ano',msg:'Sábado, 19/12, a partir das 8h no Campo 1. Todas as categorias jogam.',dest:'todos',alvo:alunos.map(a=>a.id),em:'2026-12-08T18:20'},
       {id:uid(),titulo:'Recesso',msg:'Não haverá treinos de 21/12 a 04/01.',dest:'todos',alvo:alunos.map(a=>a.id),em:'2026-12-05T10:00'}];
-    return {profs,turmas,alunos,cob,desp,eventos,camps,avisos,reg:{},cancel:{},just:{},comp:{}};
+    return {profs,turmas,alunos,cob,desp,eventos,camps,avisos,reg:{},cancel:{},just:{},comp:{},cheg:{}};
   }
 
   /* ---------- sincronização ---------- */
-  const LIST=['alunos','turmas','profs','cob','desp','eventos','camps','avisos'],MAP=['reg','cancel','just','comp'];
+  const LIST=['alunos','turmas','profs','cob','desp','eventos','camps','avisos'],MAP=['reg','cancel','just','comp','cheg'];
   const enc=k=>k.replace(/\|/g,'~'),dec=k=>k.replace(/~/g,'|');
   let mode='local',api=null,cols=[],writable=[],onData=()=>{},onStatus=()=>{};
   const loaded=new Set(),synced={},queue=[];let running=0;

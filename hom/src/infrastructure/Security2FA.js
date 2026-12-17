@@ -99,7 +99,12 @@
     return bytes;
   }
 
+  // Biometria só em celular (Android/iOS). Sem APDevice, falha fechado: não é celular.
+  function phoneOnly() { return !!(global.APDevice && global.APDevice.isPhone && global.APDevice.isPhone()); }
+  var NOT_PHONE_MSG = 'Biometria disponível só no celular.';
+
   async function isBiometricSupported() {
+    if (!phoneOnly()) return false;
     try {
       if (!global.PublicKeyCredential || !navigator.credentials) return false;
       return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
@@ -109,9 +114,10 @@
   function getBio() {
     try { return JSON.parse(localStorage.getItem(BIO_KEY) || 'null'); } catch (e) { return null; }
   }
-  function isBiometricEnabled() { var b = getBio(); return !!(b && b.credId); }
+  function isBiometricEnabled() { if (!phoneOnly()) return false; var b = getBio(); return !!(b && b.credId); }
 
   async function registerBiometric(userLabel) {
+    if (!phoneOnly()) throw new Error(NOT_PHONE_MSG);
     var ok = await isBiometricSupported();
     if (!ok) throw new Error('Biometria indisponível neste aparelho.');
     var cred = await navigator.credentials.create({
@@ -131,6 +137,7 @@
   }
 
   async function verifyBiometric() {
+    if (!phoneOnly()) throw new Error(NOT_PHONE_MSG);
     var b = getBio();
     if (!b || !b.credId) throw new Error('Biometria não configurada.');
     var a = await navigator.credentials.get({

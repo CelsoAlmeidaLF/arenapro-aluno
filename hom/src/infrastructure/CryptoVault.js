@@ -8,6 +8,7 @@
 
   var STORAGE_KEY = 'arenapro_aluno_vault_v1';
   var ITERATIONS = 120000;
+  var SECRET_ITERATIONS = 210000; // senha de computador: mais custosa que o PIN de 6 dígitos
 
   function toB64(buf) {
     var bytes = new Uint8Array(buf);
@@ -23,7 +24,7 @@
     return bytes;
   }
 
-  async function deriveKey(pin, saltBytes) {
+  async function deriveKey(pin, saltBytes, iterations) {
     var enc = new TextEncoder();
     var baseKey = await crypto.subtle.importKey(
       'raw',
@@ -33,7 +34,7 @@
       ['deriveKey']
     );
     return crypto.subtle.deriveKey(
-      { name: 'PBKDF2', salt: saltBytes, iterations: ITERATIONS, hash: 'SHA-256' },
+      { name: 'PBKDF2', salt: saltBytes, iterations: iterations || ITERATIONS, hash: 'SHA-256' },
       baseKey,
       { name: 'AES-GCM', length: 256 },
       false,
@@ -62,12 +63,44 @@
     var salt = fromB64(rec.salt);
     var iv = fromB64(rec.iv);
     var ct = fromB64(rec.ct);
-    var aesKey = await deriveKey(pin, salt);
+    var aesKey = await deriveKey(pin, salt, Number(rec.iter) || ITERATIONS);
     try {
       var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, aesKey, ct);
       return JSON.parse(new TextDecoder().decode(plain));
     } catch (e) {
       throw new Error('PIN incorreto.');
+    }
+  }
+
+  /**
+   * Cofre por segredo livre (senha), para o acesso de computador. Exige chave de storage
+   * explícita e própria: nunca grava na chave do cofre de PIN. Autenticado por AES-GCM:
+   * segredo errado = falha de decifragem, sem comparar nada em texto.
+   */
+  async function sealSecret(secret, payload, keyName) {
+    if (!keyName || keyName === STORAGE_KEY) throw new Error('Informe uma chave de storage própria.');
+    if (typeof secret !== 'string' || secret.length < 8) throw new Error('Segredo curto demais.');
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var aesKey = await deriveKey(secret, salt, SECRET_ITERATIONS);
+    var plain = new TextEncoder().encode(JSON.stringify(payload));
+    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, aesKey, plain);
+    var record = { v: 1, alg: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iter: SECRET_ITERATIONS, salt: toB64(salt), iv: toB64(iv), ct: toB64(ct) };
+    localStorage.setItem(keyName, JSON.stringify(record));
+    return true;
+  }
+
+  async function openSecret(secret, keyName) {
+    if (!keyName || keyName === STORAGE_KEY) throw new Error('Informe uma chave de storage própria.');
+    var raw = localStorage.getItem(keyName);
+    if (!raw) throw new Error('Acesso local não encontrado.');
+    var rec = JSON.parse(raw);
+    var aesKey = await deriveKey(String(secret), fromB64(rec.salt), Number(rec.iter) || SECRET_ITERATIONS);
+    try {
+      var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(rec.iv) }, aesKey, fromB64(rec.ct));
+      return JSON.parse(new TextDecoder().decode(plain));
+    } catch (e) {
+      throw new Error('Usuário ou senha incorretos.');
     }
   }
 
@@ -79,5 +112,5 @@
     try { localStorage.removeItem(keyName || STORAGE_KEY); } catch (e) {}
   }
 
-  global.APVault = { STORAGE_KEY: STORAGE_KEY, seal: seal, open: open, hasVault: hasVault, clearVault: clearVault };
+  global.APVault = { STORAGE_KEY: STORAGE_KEY, seal: seal, open: open, sealSecret: sealSecret, openSecret: openSecret, hasVault: hasVault, clearVault: clearVault };
 })(window);
